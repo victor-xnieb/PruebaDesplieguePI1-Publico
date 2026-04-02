@@ -14,13 +14,14 @@ def register_student(request):
         if name and code and program and academic_load:
             try:
                 with transaction.atomic():
-                    Student.objects.create(
+                   student = Student.objects.create(
                         name=name,
                         code=code,
                         program=program,
                         academic_load=academic_load
                     )
                 return redirect('success')
+
             except IntegrityError:
                 error = 'Ya existe un estudiante con ese código.'
 
