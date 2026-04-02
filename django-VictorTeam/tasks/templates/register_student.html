@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -144,7 +145,7 @@
     }
 
     .field label .req {
-      color: var(--accent);
+      color: #504e4e;
       margin-left: 2px;
     }
 
@@ -246,9 +247,80 @@
       font-size: 0.78rem;
       color: var(--ink-faint);
     }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px; /* oculto */
+  width: 260px;
+  height: 100%;
+  background: #5454E9;
+  border-right: 1px solid var(--border);
+  padding: 70px 20px;
+  transition: left 0.3s ease;
+  z-index: 2000;
+}
+
+.sidebar.active {
+  left: 0; /* aparece */
+}
+
+.menu-toggle {
+  position: fixed;
+  top: 6px;
+  left: 20px;
+  font-size: 28px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  z-index: 3000;
+}
+
+.sidebar a {
+  display: block;
+  margin-bottom: 15px;
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.navbar img {
+  height: 40px;
+}
   </style>
 </head>
 <body>
+<div class="navbar">
+  <img src="{% static 'img/Icesi-Logo.png' %}" alt="Logo">
+</div>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <div id="sidebar" class="sidebar">
+<h3 style="margin-bottom: 20px; color: white">Profesor</h3>
+  <a href="#">Menu Prinicipal</a>
+  <a href="#">Panel Académico</a>
+  <a href="#">Notificaciones</a>
+  <a href="#">Mi perfil</a>
+  <a href="#">Cerrar sesión</a>
+
+
+</div>
   <div class="wrapper">
     <div class="header">
       <div class="badge">
@@ -331,5 +403,10 @@
 
     <p class="footer-note">Todos los campos marcados con * son obligatorios</p>
   </div>
+  <script>
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+</script>
 </body>
 </html>
