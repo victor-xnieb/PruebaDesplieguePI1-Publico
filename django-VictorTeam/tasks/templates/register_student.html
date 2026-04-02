@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Estudiante</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #000000;
+      --ink-muted: #6b6760;
+      --ink-faint: #b5b3ae;
+      --surface: #faf9f7;
+      --card: #ffffff;
+      --accent: #5454E9;
+      --accent-light: #e8f0eb;
+      --accent-hover: #234830;
+      --border: #e4e2dd;
+      --border-focus: #5454E9;
+      --danger: #E9683B;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,90,61,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -15%;
+      left: -8%;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,90,61,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 460px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+    }
+
+    .header .badge svg {
+      width: 12px; height: 12px; fill: currentColor;
+    }
+
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.2rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2rem 2.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    }
+
+    .error-banner {
+    background: #fdf2f1;
+    border: 1px solid #f5c6c3;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--danger);
+    }
+
+    .error-banner.visible { display: block; }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.01em;
+    }
+
+    .field label .req {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input::placeholder { color: var(--ink-faint); }
+
+    .field input:hover,
+    .field select:hover { border-color: #c8c6c1; }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--border-focus);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(45,90,61,0.08);
+    }
+
+    .field input.error { border-color: var(--danger); }
+
+    .field .hint {
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+      margin-top: 0.35rem;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      height: 48px;
+      margin-top: 1.75rem;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(45,90,61,0.2);
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 14px rgba(45,90,61,0.28);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        Buro
+      </div>
+      <h1>Registro de Estudiante</h1>
+      <p>Completa el formulario para inscribir al estudiante</p>
+    </div>
+
+    <div class="card">
+      {% if error %}
+    <div class="error-banner">
+        {{ error }}
+    </div>
+    {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="field">
+          <label for="name">Nombre completo <span class="req">*</span></label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Ej: María García López"
+            value="{{ request.POST.name }}"
+            required
+          >
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="code">Código <span class="req">*</span></label>
+            <input
+              type="text"
+              id="code"
+              name="code"
+              placeholder="Ej: 2024001"
+              value="{{ request.POST.code }}"
+              required
+            >
+            <span class="hint">Código único del estudiante</span>
+          </div>
+
+          <div class="field">
+            <label for="academic_load">Créditos <span class="req">*</span></label>
+            <input
+              type="number"
+              id="academic_load"
+              name="academic_load"
+              placeholder="Ej: 18"
+              min="1"
+              max="30"
+              value="{{ request.POST.academic_load }}"
+              required
+            >
+            <span class="hint">Carga académica en créditos</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field">
+          <label for="program">Programa académico <span class="req">*</span></label>
+          <input
+            type="text"
+            id="program"
+            name="program"
+            placeholder="Ej: Ingeniería de Sistemas"
+            value="{{ request.POST.program }}"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn">Registrar estudiante</button>
+      </form>
+    </div>
+
+    <p class="footer-note">Todos los campos marcados con * son obligatorios</p>
+  </div>
+</body>
+</html>
