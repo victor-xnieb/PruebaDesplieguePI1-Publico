@@ -18,3 +18,14 @@ La documentacion del proyecto fue centralizada en [`docs/`](./docs/) para facili
 - Seguimiento de dailys: [carpeta](./docs/sprint_0/seguimiento_dailys/) | [PDF](./docs/sprint_0/seguimiento_dailys/formato_de_seguimiento_dailys_grupo_3.pdf)
 - Aprendizaje autonomo: [carpeta](./docs/sprint_0/aprendizaje_autonomo/)
 - Anexos: [carpeta](./docs/sprint_0/anexos/) | [Sprint0.zip](./docs/sprint_0/anexos/Sprint0.zip)
+
+
+## Ejecución del código
+
+Para poder correr el codigo toca hacer lo siguiente 
+
+1. En la terminal de visual studio code, toca colocar : cd .\django-VictorTeam\ , esto es para que posteriomente se haga ./venv/Scripts/activate , ya que debido al .gitignore se elimina cada vez que se sube el repositorio
+
+2. Para correr el codigo toca usar python manage.py runserver , esto se hace una vez que el ./venv/ esta activo, para las pruebas es exactamente lo mismo pero con test en vez de runserver es decir que quedaria de esta forma python manage.py test
+
+3. El nombre del admin es Adminstrador y la contraseña VictorTeam, esto es para ver la base de datos en este caso para ver la cantidad de estudiante registrados en la aplicación
