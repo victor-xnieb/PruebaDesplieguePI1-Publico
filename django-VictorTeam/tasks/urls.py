@@ -5,6 +5,11 @@ from tasks import views_academic
 app_name = "tasks"
 
 urlpatterns = [
+    path(
+        "professor/dashboard/",
+        views_academic.professor_dashboard,
+        name="professor_dashboard",
+    ),
     path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
     path(
         "cases/<str:case_code>/history/create/",

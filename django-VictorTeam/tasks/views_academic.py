@@ -6,6 +6,18 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from tasks.models import Case, CaseHistoryEntry, CaseMetricScore
 from tasks.services.academic_history_service import get_case_detail_context
+from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
+
+
+@login_required
+def professor_dashboard(request):
+    context = get_professor_dashboard_context(
+        request.user,
+        search=request.GET.get("search", ""),
+        status=request.GET.get("status", ""),
+        priority=request.GET.get("priority", ""),
+    )
+    return render(request, "academic/professor_dashboard.html", context)
 
 
 @login_required
