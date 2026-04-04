@@ -44,6 +44,12 @@ class AcademicCaseViewsTestCase(TestCase):
             score=4.3,
             updated_by=self.professor,
         )
+        self.warning_metric = CaseMetricScore.objects.create(
+            case=self.case,
+            category=CaseMetricScore.Category.TIME_MANAGEMENT,
+            score=3.7,
+            updated_by=self.professor,
+        )
 
     def test_case_detail_view_renders_case_history_page(self):
         response = self.client.get(reverse("tasks:case_detail", args=[self.case.code]))
@@ -53,6 +59,28 @@ class AcademicCaseViewsTestCase(TestCase):
         self.assertContains(response, self.case.code)
         self.assertContains(response, self.case.title)
         self.assertContains(response, self.history_entry.description)
+        self.assertContains(response, "Agregar nuevo evento")
+        self.assertContains(response, "/static/tasks/img/icesi-logo.png")
+        self.assertContains(response, "metric-form--good")
+        self.assertContains(response, "metric-form--warning")
+
+    def test_case_history_create_view_creates_a_new_entry(self):
+        response = self.client.post(
+            reverse("tasks:case_history_create", args=[self.case.code]),
+            {
+                "entry_type": CaseHistoryEntry.EntryType.REVIEW,
+                "description": "Se agrego un nuevo evento de revision para el caso.",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            CaseHistoryEntry.objects.filter(
+                case=self.case,
+                entry_type=CaseHistoryEntry.EntryType.REVIEW,
+                description="Se agrego un nuevo evento de revision para el caso.",
+            ).exists()
+        )
 
     def test_case_history_edit_view_updates_existing_entry(self):
         response = self.client.post(
@@ -80,3 +108,15 @@ class AcademicCaseViewsTestCase(TestCase):
         self.assertEqual(response.status_code, 302)
         self.metric.refresh_from_db()
         self.assertEqual(float(self.metric.score), 4.8)
+
+    def test_case_metric_update_view_returns_json_for_auto_save_requests(self):
+        response = self.client.post(
+            reverse("tasks:case_metric_update", args=[self.case.code, self.metric.pk]),
+            {"score": "3.9"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["score"], "3.9")
+        self.metric.refresh_from_db()
+        self.assertEqual(float(self.metric.score), 3.9)
