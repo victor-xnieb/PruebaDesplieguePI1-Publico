@@ -13,7 +13,8 @@ class SeedAcademicDemoCommandTestCase(TestCase):
 
         call_command("seed_academic_demo", stdout=output)
 
-        self.assertTrue(get_user_model().objects.filter(username="profesor.demo").exists())
+        professor = get_user_model().objects.get(username="profesor.demo")
+        self.assertTrue(professor.is_staff)
         self.assertTrue(Student.objects.filter(code="2026003").exists())
         self.assertTrue(Case.objects.filter(code="CJ-2026-184").exists())
         self.assertTrue(CaseHistoryEntry.objects.filter(case__code="CJ-2026-184").exists())
