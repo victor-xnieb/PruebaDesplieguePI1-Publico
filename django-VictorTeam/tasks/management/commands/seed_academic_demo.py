@@ -20,11 +20,13 @@ class Command(BaseCommand):
                 "first_name": "Diego",
                 "last_name": "Cortes",
                 "email": "profesor.demo@icesi.edu.co",
+                "is_staff": True,
             },
         )
         if created:
             professor.set_password("Demo12345*")
-            professor.save()
+        professor.is_staff = True
+        professor.save()
 
         second_professor, created = user_model.objects.get_or_create(
             username="profesora.demo",
@@ -32,11 +34,13 @@ class Command(BaseCommand):
                 "first_name": "Paula",
                 "last_name": "Benitez",
                 "email": "profesora.demo@icesi.edu.co",
+                "is_staff": True,
             },
         )
         if created:
             second_professor.set_password("Demo12345*")
-            second_professor.save()
+        second_professor.is_staff = True
+        second_professor.save()
 
         students_data = [
             {
