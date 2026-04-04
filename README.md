@@ -2,6 +2,62 @@
 
 # VictorTeam
 
+## Ejecucion del codigo
+
+Ejecuta los siguientes comandos en este orden desde la raiz del repositorio:
+
+```powershell
+cd .\django-VictorTeam\
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_academic_demo
+python manage.py runserver
+```
+
+Luego abre estas rutas en el navegador:
+
+- Panel del profesor: `http://127.0.0.1:8000/professor/dashboard/`
+- Detalle del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
+- Admin de Django: `http://127.0.0.1:8000/admin/`
+
+Credenciales demo para entrar por el admin y luego abrir el panel:
+
+- Usuario: `profesor.demo`
+- Contrasena: `Demo12345*`
+
+## Funcionalidad implementada en esta rama
+
+Esta rama contiene la funcionalidad del panel academico del profesor, construida sobre la base del historial academico del caso. El objetivo es que el profesor pueda consultar rapidamente los casos activos bajo su seguimiento y navegar al detalle academico de cada uno.
+
+### Que se puede hacer
+
+- Visualizar el panel `Casos en seguimiento`.
+- Ver solo los casos activos asignados al profesor autenticado.
+- Buscar casos por nombre del estudiante, codigo del caso o asunto.
+- Filtrar por estado del caso.
+- Filtrar por prioridad del caso.
+- Ver en cada tarjeta el codigo, area juridica, asunto, nombre del estudiante, prioridad, estado y fecha limite.
+- Abrir el detalle del caso y entrar al historial academico ya implementado en HU_9.
+- Cargar datos demo con `python manage.py seed_academic_demo`.
+
+### Alcance tecnico actual
+
+- La ruta principal del panel es `professor/dashboard/`.
+- El panel usa una vista protegida por autenticacion.
+- La logica de consulta y filtrado se encuentra separada en un servicio.
+- La vista se apoya en los modelos `Case`, `Student`, `CaseHistoryEntry` y `CaseMetricScore`.
+- Esta rama tambien incluye la base visual y funcional del detalle academico del caso para permitir la navegacion entre ambas pantallas.
+
+### Mejoras futuras sugeridas
+
+- Agregar filtros por fecha limite.
+- Permitir ordenar por prioridad, fecha o estado.
+- Incorporar paginacion cuando existan muchos casos.
+- Agregar indicadores resumen en la parte superior del panel.
+- Incorporar autenticacion propia del sistema, sin depender del acceso por admin para pruebas.
+- Mejorar la experiencia visual de filtros activos y estados vacios.
+
 ## Documentacion
 
 La documentacion del proyecto fue centralizada en [`docs/`](./docs/) para facilitar la navegacion en GitHub. Los artefactos estan organizados por sprint y por tipo de entregable.
