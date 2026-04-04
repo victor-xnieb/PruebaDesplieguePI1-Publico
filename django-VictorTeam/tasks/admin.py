@@ -1,3 +1,41 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Case, CaseHistoryEntry, CaseMetricScore, Student
+
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ("code", "name", "program", "academic_load")
+    search_fields = ("code", "name", "program")
+
+
+class CaseHistoryEntryInline(admin.TabularInline):
+    model = CaseHistoryEntry
+    extra = 0
+
+
+class CaseMetricScoreInline(admin.TabularInline):
+    model = CaseMetricScore
+    extra = 0
+
+
+@admin.register(Case)
+class CaseAdmin(admin.ModelAdmin):
+    list_display = ("code", "title", "student", "professor", "priority", "status", "due_date")
+    list_filter = ("priority", "status", "legal_area", "is_active")
+    search_fields = ("code", "title", "student__name", "student__code")
+    inlines = (CaseHistoryEntryInline, CaseMetricScoreInline)
+
+
+@admin.register(CaseHistoryEntry)
+class CaseHistoryEntryAdmin(admin.ModelAdmin):
+    list_display = ("case", "entry_type", "author", "created_at")
+    list_filter = ("entry_type", "created_at")
+    search_fields = ("case__code", "description", "author__username")
+
+
+@admin.register(CaseMetricScore)
+class CaseMetricScoreAdmin(admin.ModelAdmin):
+    list_display = ("case", "category", "score", "updated_by", "updated_at")
+    list_filter = ("category", "updated_at")
+    search_fields = ("case__code",)

@@ -1,3 +1,4 @@
+{% load tasks_extras %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,5 +6,49 @@
     <title>Historial academico del caso</title>
 </head>
 <body>
+    <header>
+        <h1>{{ case.code }}</h1>
+        <p>{{ case.title }}</p>
+        <p>{{ case.student.name }}</p>
+        <p>{{ case.professor.get_full_name|default:case.professor.username }}</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Descripcion del caso</h2>
+            <p>{{ case.description }}</p>
+        </section>
+
+        <section>
+            <h2>Trazabilidad del caso</h2>
+            {% for entry in history_entries %}
+                <article>
+                    <h3>{{ entry.get_entry_type_display }}</h3>
+                    <p>{{ entry.description }}</p>
+                    <small>{{ entry.created_at|date:"d/m/Y" }}</small>
+                </article>
+            {% empty %}
+                <p>No hay trazabilidad registrada.</p>
+            {% endfor %}
+        </section>
+
+        <section>
+            <h2>Notas academicas asociadas al caso</h2>
+            <ul>
+                {% for category in metric_categories %}
+                    <li>
+                        <strong>{{ category.label }}:</strong>
+                        {% with metric=metrics_by_category|get_item:category.value %}
+                            {% if metric %}
+                                {{ metric.score }}
+                            {% else %}
+                                Sin registro
+                            {% endif %}
+                        {% endwith %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </main>
 </body>
 </html>
