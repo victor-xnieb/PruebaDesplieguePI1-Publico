@@ -1,10 +1,11 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import render, redirect
 
 from .models import Student, UserRole
 
+@login_required(login_url='role_selection')
 def register_student(request):
     error = None
 
@@ -111,6 +112,13 @@ def success(request):
 
 
 @login_required(login_url='role_selection')
+def logout_view(request):
+    logout(request)
+    request.session.pop('selected_role', None)
+    return redirect('role_selection')
+
+
+@login_required(login_url='role_selection')
 def student_dashboard(request):
     notifications = [
         {
@@ -165,7 +173,7 @@ def teacher_dashboard(request):
     ]
 
     services = [
-        {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': '#'},
+        {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
         {'name': 'Panel academico', 'color': '#000000', 'url': '#'},
         {'name': 'Registrar notas', 'color': '#d56a14', 'url': '#'},
         {'name': 'Crear observaciones', 'color': '#9747ff', 'url': '#'},
