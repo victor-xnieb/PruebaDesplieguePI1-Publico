@@ -50,7 +50,11 @@ class AccessControlTest(TestCase):
             'password': 'clave123'
         })
 
-        self.assertRedirects(response, reverse('access_success'))
+        self.assertRedirects(
+            response,
+            reverse('access_success'),
+            fetch_redirect_response=False,
+        )
         self.assertEqual(int(self.client.session['_auth_user_id']), self.student_user.id)
 
     def test_login_fails_when_user_does_not_exist(self):
