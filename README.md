@@ -2,71 +2,126 @@
 
 # VictorTeam
 
+Aplicacion Django para el Consultorio Juridico ICESI. La rama `dev` contiene el estado integrado del proyecto con control de acceso por rol, menus principales, registro de estudiante con carga de PDF y modulo academico del profesor.
+
 ## Ejecucion del codigo
 
-Ejecuta los siguientes comandos en este orden desde la raiz del repositorio:
+Ejecuta estos comandos en este orden desde la raiz del repositorio:
 
 ```powershell
 cd .\django-VictorTeam\
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py bootstrap_demo
 python manage.py seed_academic_demo
 python manage.py runserver
 ```
 
-Luego abre estas rutas en el navegador:
+Si vienes de cambiar entre muchas ramas y aparece un error de migraciones o de tablas ya existentes, elimina la base local y repite:
 
-- Panel del profesor: `http://127.0.0.1:8000/professor/dashboard/`
-- Detalle del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
+```powershell
+del .\db.sqlite3
+python manage.py migrate
+python manage.py bootstrap_demo
+python manage.py seed_academic_demo
+python manage.py runserver
+```
+
+## Rutas principales
+
+- Inicio de seleccion de rol: `http://127.0.0.1:8000/`
+- Login por rol: `http://127.0.0.1:8000/login/`
+- Menu del estudiante: `http://127.0.0.1:8000/dashboard/student/`
+- Menu del profesor: `http://127.0.0.1:8000/dashboard/teacher/`
+- Registro de estudiante: `http://127.0.0.1:8000/students/register/`
+- Panel academico del profesor: `http://127.0.0.1:8000/professor/dashboard/`
+- Detalle academico del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
 - Admin de Django: `http://127.0.0.1:8000/admin/`
 
-Credenciales demo para entrar por el admin y luego abrir el panel o el detalle:
+## Credenciales demo
 
-- Usuario: `profesor.demo`
-- Contrasena: `Demo12345*`
+Usuarios creados por `python manage.py bootstrap_demo`:
 
-## Funcionalidad implementada en esta rama
+- Estudiante: `estudiante_demo / Demo12345*`
+- Profesor: `profesor_demo / Demo12345*`
+- Administrador: `admin_demo / Demo12345*`
 
-Esta integracion contiene el historial academico por caso y el panel academico del profesor. El objetivo es que el profesor vea sus casos activos, filtre por estado o prioridad, y pueda abrir el detalle de cada caso para gestionar la trazabilidad y las notas academicas.
+Usuarios creados por `python manage.py seed_academic_demo`:
 
-### Que se puede hacer
+- Profesor academico 1: `profesor.demo / Demo12345*`
+- Profesor academico 2: `profesora.demo / Demo12345*`
 
-- Visualizar el panel `Casos en seguimiento`.
-- Ver solo los casos activos asignados al profesor autenticado.
-- Buscar casos por nombre del estudiante, codigo del caso o asunto.
-- Filtrar por estado del caso.
-- Filtrar por prioridad del caso.
-- Ver en cada tarjeta el codigo, area juridica, asunto, nombre del estudiante, prioridad, estado y fecha limite.
-- Abrir el detalle del caso y entrar al historial academico ya implementado en HU_9.
-- Consultar la trazabilidad del caso en orden cronologico.
-- Agregar nuevos eventos de seguimiento.
-- Editar eventos existentes de la trazabilidad.
-- Visualizar las notas academicas asociadas por categoria.
-- Modificar las notas con actualizacion automatica.
-- Cargar datos demo con `python manage.py seed_academic_demo`.
+## Funcionalidades implementadas
 
-### Alcance tecnico actual
+### 1. Control de acceso por rol
 
-- La ruta principal del panel es `professor/dashboard/`.
-- La ruta principal del detalle academico es `cases/<case_code>/`.
-- El panel usa una vista protegida por autenticacion.
-- La logica de consulta y filtrado del panel se encuentra separada en un servicio.
-- La logica de lectura del detalle academico tambien esta separada en un servicio.
-- Las vistas se apoyan en los modelos `Case`, `Student`, `CaseHistoryEntry` y `CaseMetricScore`.
-- Se incluyo un seed demo para dejar casos, estudiantes, profesores y notas listos para pruebas manuales.
+- Seleccion de perfil: estudiante, profesor o administrador.
+- Login validando existencia del usuario, contrasena y coherencia con el rol seleccionado.
+- Redireccion al menu principal correspondiente al rol.
 
-### Mejoras futuras sugeridas
+### 2. Menus principales
 
-- Agregar filtros por fecha limite.
-- Permitir ordenar por prioridad, fecha o estado.
-- Incorporar paginacion cuando existan muchos casos.
-- Agregar indicadores resumen en la parte superior del panel.
-- Agregar soporte para documentos asociados al caso.
-- Incorporar comentarios o retroalimentacion con autores diferenciados.
-- Registrar historial de cambios de las notas academicas.
-- Incorporar autenticacion propia del sistema, sin depender del acceso por admin para pruebas.
-- Mejorar la experiencia visual de filtros activos, estados vacios y edicion guiada de eventos.
+- Menu del estudiante con notificaciones y servicios.
+- Menu del profesor con notificaciones y accesos a registro y panel academico.
+- Navegacion lateral mediante menu hamburguesa.
+
+### 3. Registro de estudiante
+
+- Formulario con campos:
+  - nombres
+  - apellidos
+  - correo electronico
+  - numero de telefono
+  - documento en PDF
+  - EPS
+- Validacion real del archivo PDF.
+- Guardado del documento en `media/student_documents/`.
+- Pantalla de confirmacion con resumen del estudiante registrado.
+- Navegacion desde el registro al menu principal y al panel academico del profesor.
+
+### 4. Historial academico por caso
+
+- Vista de detalle academico del caso juridico.
+- Visualizacion de codigo, asunto, estudiante, profesor, fecha limite y area juridica.
+- Trazabilidad con eventos cronologicos.
+- Creacion y edicion de eventos.
+- Visualizacion y actualizacion de notas por categoria.
+- Cambio automatico de color segun el valor de la nota.
+
+### 5. Panel academico del profesor
+
+- Vista `Casos en seguimiento`.
+- Casos activos del profesor autenticado.
+- Busqueda por estudiante, codigo o asunto.
+- Filtros por estado y prioridad.
+- Navegacion directa desde cada tarjeta al detalle academico del caso.
+- Menu hamburguesa con acceso al menu principal, panel academico y registro de estudiante.
+
+## Base tecnica actual
+
+- Framework: Django
+- Base de datos por defecto: SQLite (`django-VictorTeam/db.sqlite3`)
+- App principal: `tasks`
+- Modelos principales:
+  - `Student`
+  - `UserRole`
+  - `Case`
+  - `CaseHistoryEntry`
+  - `CaseMetricScore`
+- Servicios:
+  - `tasks/services/academic_history_service.py`
+  - `tasks/services/teacher_dashboard_service.py`
+
+## Pruebas
+
+Para ejecutar las pruebas:
+
+```powershell
+cd .\django-VictorTeam\
+.\.venv\Scripts\Activate.ps1
+python manage.py test tasks
+```
 
 ## Documentacion
 
@@ -84,14 +139,3 @@ La documentacion del proyecto fue centralizada en [`docs/`](./docs/) para facili
 - Seguimiento de dailys: [carpeta](./docs/sprint_0/seguimiento_dailys/) | [PDF](./docs/sprint_0/seguimiento_dailys/formato_de_seguimiento_dailys_grupo_3.pdf)
 - Aprendizaje autonomo: [carpeta](./docs/sprint_0/aprendizaje_autonomo/)
 - Anexos: [carpeta](./docs/sprint_0/anexos/) | [Sprint0.zip](./docs/sprint_0/anexos/Sprint0.zip)
-
-
-## Ejecución del código
-
-Para poder correr el codigo toca hacer lo siguiente 
-
-1. En la terminal de visual studio code, toca colocar : cd .\django-VictorTeam\ , esto es para que posteriomente se haga ./venv/Scripts/activate , ya que debido al .gitignore se elimina cada vez que se sube el repositorio
-
-2. Para correr el codigo toca usar python manage.py runserver , esto se hace una vez que el ./venv/ esta activo, para las pruebas es exactamente lo mismo pero con test en vez de runserver es decir que quedaria de esta forma python manage.py test
-
-3. El nombre del admin es Adminstrador y la contraseña VictorTeam, esto es para ver la base de datos en este caso para ver la cantidad de estudiante registrados en la aplicación
