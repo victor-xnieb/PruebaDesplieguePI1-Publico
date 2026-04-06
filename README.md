@@ -2,6 +2,62 @@
 
 # VictorTeam
 
+## Ejecucion del codigo
+
+Ejecuta los siguientes comandos en este orden desde la raiz del repositorio:
+
+```powershell
+cd .\django-VictorTeam\
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_academic_demo
+python manage.py runserver
+```
+
+Luego abre estas rutas en el navegador:
+
+- Detalle academico del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
+- Admin de Django: `http://127.0.0.1:8000/admin/`
+
+Credenciales demo para entrar por el admin y luego abrir la vista del caso:
+
+- Usuario: `profesor.demo`
+- Contrasena: `Demo12345*`
+
+## Funcionalidad implementada en esta rama
+
+Esta rama contiene la funcionalidad de mantenimiento del historial academico del estudiante por caso. El foco no es un historial global del estudiante, sino el seguimiento academico de cada caso juridico que el profesor supervisa.
+
+### Que se puede hacer
+
+- Abrir el detalle academico de un caso juridico.
+- Ver la informacion general del caso: codigo, asunto, estudiante, profesor, fecha limite y area juridica.
+- Consultar la trazabilidad del caso en orden cronologico.
+- Agregar nuevos eventos de seguimiento.
+- Editar eventos existentes de la trazabilidad.
+- Visualizar las notas academicas asociadas por categoria.
+- Modificar las notas con actualizacion automatica.
+- Ver cambios visuales por color segun el rango de la nota.
+- Cargar datos demo con `python manage.py seed_academic_demo`.
+
+### Alcance tecnico actual
+
+- La ruta principal del detalle academico es `cases/<case_code>/`.
+- La funcionalidad se apoya en los modelos `Case`, `CaseHistoryEntry` y `CaseMetricScore`.
+- La logica de lectura del detalle esta separada en un servicio.
+- La vista maneja tanto trazabilidad como actualizacion de metricas.
+- Se incluyo un seed demo para dejar casos, estudiantes, profesores y notas listos para pruebas manuales.
+
+### Mejoras futuras sugeridas
+
+- Agregar soporte para documentos asociados al caso.
+- Incorporar comentarios o retroalimentacion con autores diferenciados.
+- Registrar historial de cambios de las notas academicas.
+- Agregar validaciones visuales y mensajes de confirmacion mas detallados.
+- Mejorar la experiencia de edicion de eventos con formularios mas guiados.
+- Integrar autenticacion propia del sistema y no depender del acceso por admin para pruebas.
+
 ## Documentacion
 
 La documentacion del proyecto fue centralizada en [`docs/`](./docs/) para facilitar la navegacion en GitHub. Los artefactos estan organizados por sprint y por tipo de entregable.

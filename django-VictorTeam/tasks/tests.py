@@ -15,7 +15,7 @@ class AccessControlTest(TestCase):
         UserRole.objects.create(user=self.admin_user, role=UserRole.ADMIN)
 
     def test_role_selection_page_renders(self):
-        response = self.client.get(reverse("role_selection"))
+        response = self.client.get(reverse("tasks:role_selection"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Selecciona tu perfil")
@@ -24,15 +24,15 @@ class AccessControlTest(TestCase):
         self.assertContains(response, "Administrador")
 
     def test_selecting_role_redirects_to_login(self):
-        response = self.client.post(reverse("role_selection"), {"role": UserRole.STUDENT})
+        response = self.client.post(reverse("tasks:role_selection"), {"role": UserRole.STUDENT})
 
-        self.assertRedirects(response, reverse("role_login"))
+        self.assertRedirects(response, reverse("tasks:role_login"))
         self.assertEqual(self.client.session["selected_role"], UserRole.STUDENT)
 
     def test_login_page_requires_role_selection(self):
-        response = self.client.get(reverse("role_login"))
+        response = self.client.get(reverse("tasks:role_login"))
 
-        self.assertRedirects(response, reverse("role_selection"))
+        self.assertRedirects(response, reverse("tasks:role_selection"))
 
     def test_login_success_with_matching_role(self):
         session = self.client.session
@@ -40,11 +40,11 @@ class AccessControlTest(TestCase):
         session.save()
 
         response = self.client.post(
-            reverse("role_login"),
+            reverse("tasks:role_login"),
             {"username": "estudiante1", "password": "clave123"},
         )
 
-        self.assertRedirects(response, reverse("access_success"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("tasks:access_success"), fetch_redirect_response=False)
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.student_user.id)
 
     def test_login_fails_when_user_does_not_exist(self):
@@ -53,7 +53,7 @@ class AccessControlTest(TestCase):
         session.save()
 
         response = self.client.post(
-            reverse("role_login"),
+            reverse("tasks:role_login"),
             {"username": "no_existe", "password": "clave123"},
         )
 
@@ -66,7 +66,7 @@ class AccessControlTest(TestCase):
         session.save()
 
         response = self.client.post(
-            reverse("role_login"),
+            reverse("tasks:role_login"),
             {"username": "estudiante1", "password": "incorrecta"},
         )
 
@@ -79,7 +79,7 @@ class AccessControlTest(TestCase):
         session.save()
 
         response = self.client.post(
-            reverse("role_login"),
+            reverse("tasks:role_login"),
             {"username": "estudiante1", "password": "clave123"},
         )
 
@@ -91,7 +91,7 @@ class StudentRegistrationTest(TestCase):
     def test_register_student_success(self):
         pdf_file = SimpleUploadedFile("documento_juan.pdf", b"%PDF-1.4 ejemplo", content_type="application/pdf")
         response = self.client.post(
-            reverse("register_student"),
+            reverse("tasks:register_student"),
             {
                 "first_name": "Juan",
                 "last_name": "Perez",
@@ -117,7 +117,7 @@ class StudentRegistrationTest(TestCase):
 
     def test_register_student_fail_missing_fields(self):
         response = self.client.post(
-            reverse("register_student"),
+            reverse("tasks:register_student"),
             {
                 "first_name": "",
                 "last_name": "",
@@ -145,7 +145,7 @@ class StudentRegistrationTest(TestCase):
 
         pdf_file = SimpleUploadedFile("documento_juan.pdf", b"%PDF-1.4 duplicado", content_type="application/pdf")
         self.client.post(
-            reverse("register_student"),
+            reverse("tasks:register_student"),
             {
                 "first_name": "Pedro",
                 "last_name": "Lopez",
@@ -161,7 +161,7 @@ class StudentRegistrationTest(TestCase):
     def test_success_page_shows_registered_student(self):
         pdf_file = SimpleUploadedFile("documento_luisa.pdf", b"%PDF-1.4 luisa", content_type="application/pdf")
         response = self.client.post(
-            reverse("register_student"),
+            reverse("tasks:register_student"),
             {
                 "first_name": "Luisa",
                 "last_name": "Ramirez",
@@ -172,8 +172,8 @@ class StudentRegistrationTest(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("success"), fetch_redirect_response=False)
-        success_response = self.client.get(reverse("success"))
+        self.assertRedirects(response, reverse("tasks:success"), fetch_redirect_response=False)
+        success_response = self.client.get(reverse("tasks:success"))
         self.assertContains(success_response, "Luisa Ramirez")
         self.assertContains(success_response, "Sanitas")
         self.assertContains(success_response, "documento_luisa.pdf")
@@ -182,7 +182,7 @@ class StudentRegistrationTest(TestCase):
         text_file = SimpleUploadedFile("documento.txt", b"texto plano", content_type="text/plain")
 
         response = self.client.post(
-            reverse("register_student"),
+            reverse("tasks:register_student"),
             {
                 "first_name": "Luisa",
                 "last_name": "Ramirez",

@@ -4,6 +4,8 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Student, UserRole
+
+
 def register_student(request):
     error = None
     form_data = {
@@ -46,7 +48,7 @@ def register_student(request):
                             eps=form_data["eps"],
                         )
                     request.session["registered_student_id"] = student.id
-                    return redirect("success")
+                    return redirect("tasks:success")
                 except IntegrityError:
                     error = "Ya existe un estudiante registrado con ese documento."
         else:
@@ -63,7 +65,7 @@ def role_selection(request):
 
         if selected_role in allowed_roles:
             request.session['selected_role'] = selected_role
-            return redirect('role_login')
+            return redirect('tasks:role_login')
 
     return render(request, 'role_selection.html', {
         'roles': UserRole.ROLE_CHOICES,
@@ -75,7 +77,7 @@ def role_login(request):
     allowed_roles = dict(UserRole.ROLE_CHOICES)
 
     if selected_role not in allowed_roles:
-        return redirect('role_selection')
+        return redirect('tasks:role_selection')
 
     error = None
 
@@ -97,7 +99,7 @@ def role_login(request):
                     error = 'Este usuario no tiene permisos para ingresar con el rol seleccionado.'
                 else:
                     login(request, user)
-                    return redirect('access_success')
+                    return redirect('tasks:access_success')
 
     return render(request, 'role_login.html', {
         'selected_role': selected_role,
@@ -106,7 +108,7 @@ def role_login(request):
     })
 
 
-@login_required(login_url='role_selection')
+@login_required(login_url='tasks:role_selection')
 def access_success(request):
     role_profile = getattr(request.user, 'role_profile', None)
 
@@ -116,14 +118,14 @@ def access_success(request):
         })
 
     dashboard_by_role = {
-        UserRole.STUDENT: 'student_dashboard',
-        UserRole.TEACHER: 'teacher_dashboard',
-        UserRole.ADMIN: 'access_success',
+        UserRole.STUDENT: 'tasks:student_dashboard',
+        UserRole.TEACHER: 'tasks:teacher_dashboard',
+        UserRole.ADMIN: 'tasks:access_success',
     }
 
-    destination = dashboard_by_role.get(role_profile.role, 'access_success')
+    destination = dashboard_by_role.get(role_profile.role, 'tasks:access_success')
 
-    if destination != 'access_success':
+    if destination != 'tasks:access_success':
         return redirect(destination)
 
     return render(request, 'access_success.html', {
@@ -139,14 +141,14 @@ def success(request):
     return render(request, "student_registration_success.html", {"student": student})
 
 
-@login_required(login_url='role_selection')
+@login_required(login_url='tasks:role_selection')
 def logout_view(request):
     logout(request)
     request.session.pop('selected_role', None)
-    return redirect('role_selection')
+    return redirect('tasks:role_selection')
 
 
-@login_required(login_url='role_selection')
+@login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
     notifications = [
         {
@@ -180,7 +182,7 @@ def student_dashboard(request):
     })
 
 
-@login_required(login_url='role_selection')
+@login_required(login_url='tasks:role_selection')
 def teacher_dashboard(request):
     notifications = [
         {

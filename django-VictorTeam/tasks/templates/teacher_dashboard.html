@@ -281,11 +281,11 @@
 <body>
   <aside id="sidebar" class="sidebar">
     <h3>{{ role_name }}</h3>
-    <a href="{% url 'teacher_dashboard' %}">Menu principal</a>
-    <a href="{% url 'register_student' %}">Registrar estudiante</a>
+    <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+    <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
     <a href="#">Notificaciones</a>
     <a href="#">Mi perfil</a>
-    <a href="{% url 'role_selection' %}">Cerrar sesion</a>
+    <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
   </aside>
   <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
 
@@ -340,7 +340,7 @@
 
         <div class="stack">
           {% for service in services %}
-            <a class="service-card" href="{% if service.url == 'register_student' %}{% url 'register_student' %}{% else %}{{ service.url }}{% endif %}" style="--status-color: {{ service.color }};">
+            <a class="service-card" href="{% if service.url == 'register_student' %}{% url 'tasks:register_student' %}{% else %}{{ service.url }}{% endif %}" style="--status-color: {{ service.color }};">
               <span>{{ service.name }}</span>
               <div class="service-actions">
                 <svg viewBox="0 0 24 24" aria-hidden="true">

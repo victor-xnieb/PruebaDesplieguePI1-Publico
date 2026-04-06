@@ -1,13 +1,32 @@
 from django.urls import path
 from . import views
+from . import views_academic
+
+app_name = "tasks"
 
 urlpatterns = [
-    path('', views.role_selection, name='role_selection'),
-    path('login/', views.role_login, name='role_login'),
-    path('logout/', views.logout_view, name='logout'),
-    path('access/success/', views.access_success, name='access_success'),
-    path('dashboard/student/', views.student_dashboard, name='student_dashboard'),
-    path('dashboard/teacher/', views.teacher_dashboard, name='teacher_dashboard'),
-    path('students/register/', views.register_student, name='register_student'),
-    path('students/register/success/', views.success, name='success'),
+    path("", views.role_selection, name="role_selection"),
+    path("login/", views.role_login, name="role_login"),
+    path("logout/", views.logout_view, name="logout"),
+    path("access/success/", views.access_success, name="access_success"),
+    path("dashboard/student/", views.student_dashboard, name="student_dashboard"),
+    path("dashboard/teacher/", views.teacher_dashboard, name="teacher_dashboard"),
+    path("students/register/", views.register_student, name="register_student"),
+    path("students/register/success/", views.success, name="success"),
+    path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
+    path(
+        "cases/<str:case_code>/history/create/",
+        views_academic.case_history_create,
+        name="case_history_create",
+    ),
+    path(
+        "cases/<str:case_code>/history/<int:entry_id>/edit/",
+        views_academic.case_history_edit,
+        name="case_history_edit",
+    ),
+    path(
+        "cases/<str:case_code>/metrics/<int:metric_id>/update/",
+        views_academic.case_metric_update,
+        name="case_metric_update",
+    ),
 ]

@@ -282,11 +282,11 @@
 <body>
   <aside id="sidebar" class="sidebar">
     <h3>{{ role_name }}</h3>
-    <a href="{% url 'student_dashboard' %}">Menu principal</a>
+    <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
     <a href="#">Mis casos</a>
     <a href="#">Notificaciones</a>
     <a href="#">Mi perfil</a>
-    <a href="{% url 'role_selection' %}">Cerrar sesion</a>
+    <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
   </aside>
   <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
 
