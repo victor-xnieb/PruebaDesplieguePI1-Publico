@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar estudiante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tasks/css/app.css' %}">
+</head>
+<body class="app-body">
+  <aside id="sidebar" class="app-sidebar">
+    <h3 class="app-sidebar__title">Profesor</h3>
+    <nav class="app-sidebar__nav">
+      <a class="app-sidebar__link" href="#">Menu principal</a>
+      <a class="app-sidebar__link" href="#">Panel academico</a>
+      <a class="app-sidebar__link" href="#">Notificaciones</a>
+      <a class="app-sidebar__link" href="#">Mi perfil</a>
+      <a class="app-sidebar__link" href="#">Cerrar sesion</a>
+    </nav>
+  </aside>
+  <div id="overlay" class="app-overlay" onclick="toggleSidebar()"></div>
+
+  <header class="topbar">
+    <div class="topbar__line"></div>
+    <div class="topbar__content topbar__content--menu">
+      <button class="topbar__menu" type="button" aria-label="Abrir menu" onclick="toggleSidebar()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <img class="topbar__logo" src="{% static 'img/Icesi-Logo.png' %}" alt="Universidad Icesi">
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <h1 class="page-title">Registrar estudiante</h1>
+    </section>
+
+    <section class="panel">
+      {% if error %}
+        <div class="auth-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" class="register-grid">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="first_name">Nombres*</label>
+          <input id="first_name" name="first_name" type="text" placeholder="Ingrese sus nombres" value="{{ form_data.first_name }}" required>
+        </div>
+
+        <div class="form-field">
+          <label for="last_name">Apellidos*</label>
+          <input id="last_name" name="last_name" type="text" placeholder="Ingrese sus apellidos" value="{{ form_data.last_name }}" required>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Correo Electronico</label>
+          <input id="email" name="email" type="email" placeholder="Ingrese su correo electronico" value="{{ form_data.email }}">
+        </div>
+
+        <div class="form-field">
+          <label for="phone_number">Numero de telefono</label>
+          <input id="phone_number" name="phone_number" type="text" placeholder="Ingrese su telefono" value="{{ form_data.phone_number }}">
+        </div>
+
+        <div class="form-field">
+          <label for="document_file">Documento*</label>
+          <input id="document_file" name="document_file" type="file" accept="application/pdf,.pdf" required>
+        </div>
+
+        <div class="form-field">
+          <label for="eps">EPS*</label>
+          <input id="eps" name="eps" type="text" placeholder="Ingrese su EPS" value="{{ form_data.eps }}" required>
+        </div>
+
+        <div class="register-actions">
+          <button class="button" type="submit">Guardar estudiante</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('is-open');
+      document.getElementById('overlay').classList.toggle('is-visible');
+    }
+  </script>
+</body>
+</html>
