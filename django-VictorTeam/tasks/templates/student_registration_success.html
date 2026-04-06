@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro exitoso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tasks/css/app.css' %}">
+</head>
+<body class="app-body">
+  <header class="topbar">
+    <div class="topbar__line"></div>
+    <div class="topbar__content">
+      <img class="topbar__logo" src="{% static 'img/Icesi-Logo.png' %}" alt="Universidad Icesi">
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <p class="page-eyebrow">Registro academico</p>
+      <h1 class="page-title">Estudiante registrado correctamente</h1>
+      <p class="page-subtitle">El registro inicial quedo guardado en el sistema y puede usarse en los siguientes flujos del modulo academico.</p>
+    </section>
+
+    <section class="panel">
+      {% if student %}
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-item__label">Nombre completo</span>
+            <strong class="summary-item__value">{{ student.name }}</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Correo electronico</span>
+            <strong class="summary-item__value">{{ student.email|default:"Sin registrar" }}</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Telefono</span>
+            <strong class="summary-item__value">{{ student.phone_number|default:"Sin registrar" }}</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Documento</span>
+            <strong class="summary-item__value">{{ student.document_name }}</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Archivo cargado</span>
+            <strong class="summary-item__value">{{ student.document_file.name|default:"Sin archivo" }}</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">EPS</span>
+            <strong class="summary-item__value">{{ student.eps }}</strong>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="button-row">
+        <a class="button" href="{% url 'register_student' %}">Registrar otro estudiante</a>
+        <a class="button button--secondary" href="/admin/">Ir al panel de administracion</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
