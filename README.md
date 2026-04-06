@@ -17,46 +17,56 @@ python manage.py runserver
 
 Luego abre estas rutas en el navegador:
 
-- Detalle academico del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
+- Panel del profesor: `http://127.0.0.1:8000/professor/dashboard/`
+- Detalle del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
 - Admin de Django: `http://127.0.0.1:8000/admin/`
 
-Credenciales demo para entrar por el admin y luego abrir la vista del caso:
+Credenciales demo para entrar por el admin y luego abrir el panel o el detalle:
 
 - Usuario: `profesor.demo`
 - Contrasena: `Demo12345*`
 
 ## Funcionalidad implementada en esta rama
 
-Esta rama contiene la funcionalidad de mantenimiento del historial academico del estudiante por caso. El foco no es un historial global del estudiante, sino el seguimiento academico de cada caso juridico que el profesor supervisa.
+Esta integracion contiene el historial academico por caso y el panel academico del profesor. El objetivo es que el profesor vea sus casos activos, filtre por estado o prioridad, y pueda abrir el detalle de cada caso para gestionar la trazabilidad y las notas academicas.
 
 ### Que se puede hacer
 
-- Abrir el detalle academico de un caso juridico.
-- Ver la informacion general del caso: codigo, asunto, estudiante, profesor, fecha limite y area juridica.
+- Visualizar el panel `Casos en seguimiento`.
+- Ver solo los casos activos asignados al profesor autenticado.
+- Buscar casos por nombre del estudiante, codigo del caso o asunto.
+- Filtrar por estado del caso.
+- Filtrar por prioridad del caso.
+- Ver en cada tarjeta el codigo, area juridica, asunto, nombre del estudiante, prioridad, estado y fecha limite.
+- Abrir el detalle del caso y entrar al historial academico ya implementado en HU_9.
 - Consultar la trazabilidad del caso en orden cronologico.
 - Agregar nuevos eventos de seguimiento.
 - Editar eventos existentes de la trazabilidad.
 - Visualizar las notas academicas asociadas por categoria.
 - Modificar las notas con actualizacion automatica.
-- Ver cambios visuales por color segun el rango de la nota.
 - Cargar datos demo con `python manage.py seed_academic_demo`.
 
 ### Alcance tecnico actual
 
+- La ruta principal del panel es `professor/dashboard/`.
 - La ruta principal del detalle academico es `cases/<case_code>/`.
-- La funcionalidad se apoya en los modelos `Case`, `CaseHistoryEntry` y `CaseMetricScore`.
-- La logica de lectura del detalle esta separada en un servicio.
-- La vista maneja tanto trazabilidad como actualizacion de metricas.
+- El panel usa una vista protegida por autenticacion.
+- La logica de consulta y filtrado del panel se encuentra separada en un servicio.
+- La logica de lectura del detalle academico tambien esta separada en un servicio.
+- Las vistas se apoyan en los modelos `Case`, `Student`, `CaseHistoryEntry` y `CaseMetricScore`.
 - Se incluyo un seed demo para dejar casos, estudiantes, profesores y notas listos para pruebas manuales.
 
 ### Mejoras futuras sugeridas
 
+- Agregar filtros por fecha limite.
+- Permitir ordenar por prioridad, fecha o estado.
+- Incorporar paginacion cuando existan muchos casos.
+- Agregar indicadores resumen en la parte superior del panel.
 - Agregar soporte para documentos asociados al caso.
 - Incorporar comentarios o retroalimentacion con autores diferenciados.
 - Registrar historial de cambios de las notas academicas.
-- Agregar validaciones visuales y mensajes de confirmacion mas detallados.
-- Mejorar la experiencia de edicion de eventos con formularios mas guiados.
-- Integrar autenticacion propia del sistema y no depender del acceso por admin para pruebas.
+- Incorporar autenticacion propia del sistema, sin depender del acceso por admin para pruebas.
+- Mejorar la experiencia visual de filtros activos, estados vacios y edicion guiada de eventos.
 
 ## Documentacion
 

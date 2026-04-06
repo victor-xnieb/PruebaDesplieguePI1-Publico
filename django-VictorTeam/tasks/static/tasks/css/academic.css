@@ -36,6 +36,18 @@ body.academic-body {
     color: var(--color-text);
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .case-header__bar {
     height: 12px;
     background: linear-gradient(90deg, #4c4ce4 0%, #6262f1 100%);
@@ -98,6 +110,17 @@ body.academic-body {
     font-weight: 600;
     line-height: 1.1;
     max-width: 900px;
+}
+
+.case-header__dashboard-title {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.case-header__top--stacked {
+    align-items: flex-start;
 }
 
 .case-header__chips {
@@ -185,6 +208,160 @@ body.academic-body {
     grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.85fr);
     gap: 24px;
     align-items: start;
+}
+
+.dashboard-layout {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 12px 32px 48px;
+}
+
+.panel--dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.dashboard-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.dashboard-search__field,
+.dashboard-search__select {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dashboard-search__field input,
+.dashboard-search__select select {
+    min-height: 52px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    padding: 12px 14px;
+    font: inherit;
+    border-radius: 0;
+}
+
+.dashboard-search__select span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.dashboard-filters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.dashboard-filter {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50px;
+    padding: 10px 16px;
+    border: 1px solid var(--color-border);
+    color: #666b78;
+    text-decoration: none;
+    font-weight: 600;
+    background: #ffffff;
+}
+
+.dashboard-filter--active {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #ffffff;
+}
+
+.dashboard-cases {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.case-card {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+}
+
+.case-card__accent {
+    min-height: 100%;
+}
+
+.case-card__accent.chip--priority-high {
+    background: var(--color-priority-high);
+}
+
+.case-card__accent.chip--priority-medium {
+    background: var(--color-priority-medium);
+}
+
+.case-card__accent.chip--priority-low {
+    background: var(--color-brand);
+}
+
+.case-card__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    padding: 20px 22px;
+    align-items: center;
+}
+
+.case-card__code {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.case-card__area {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.case-card__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.case-card__student {
+    margin: 0;
+    font-size: 16px;
+    color: #434855;
+}
+
+.case-card__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.case-card__chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.case-card__due-date {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 16px;
+    font-weight: 500;
 }
 
 .panel {
@@ -481,6 +658,26 @@ body.academic-body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .dashboard-search {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .case-card__content {
+        grid-template-columns: 1fr;
+    }
+
+    .case-card__meta {
+        align-items: flex-start;
+    }
+
+    .case-card__chips {
+        justify-content: flex-start;
+    }
+
     .metric-row {
         grid-template-columns: 1fr;
     }
@@ -510,6 +707,19 @@ body.academic-body {
 
     .chip {
         width: 100%;
+    }
+
+    .dashboard-layout {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .dashboard-search {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-filters {
+        grid-template-columns: 1fr 1fr;
     }
 
     .metric-form {

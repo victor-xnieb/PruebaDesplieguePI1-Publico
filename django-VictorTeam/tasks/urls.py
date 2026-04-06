@@ -13,6 +13,11 @@ urlpatterns = [
     path("dashboard/teacher/", views.teacher_dashboard, name="teacher_dashboard"),
     path("students/register/", views.register_student, name="register_student"),
     path("students/register/success/", views.success, name="success"),
+    path(
+        "professor/dashboard/",
+        views_academic.professor_dashboard,
+        name="professor_dashboard",
+    ),
     path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
     path(
         "cases/<str:case_code>/history/create/",

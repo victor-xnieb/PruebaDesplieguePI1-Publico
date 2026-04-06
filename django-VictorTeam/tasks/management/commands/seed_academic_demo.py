@@ -55,6 +55,12 @@ class Command(BaseCommand):
                 "program": "Derecho",
                 "academic_load": 17,
             },
+            {
+                "name": "Luisa Torres",
+                "code": "2026005",
+                "program": "Derecho",
+                "academic_load": 16,
+            },
         ]
 
         students = {}
@@ -132,6 +138,35 @@ class Command(BaseCommand):
                     ),
                 ],
             },
+            {
+                "code": "FAM-308",
+                "title": "Custodia y alimentos",
+                "description": (
+                    "Seguimiento academico del caso de familia enfocado en la "
+                    "organizacion de la teoria del caso y la preparacion de audiencia."
+                ),
+                "legal_area": "Familiar",
+                "status": Case.Status.PENDING,
+                "priority": Case.Priority.LOW,
+                "due_date": today + timedelta(days=20),
+                "student": students["2026005"],
+                "professor": professor,
+                "metrics": {
+                    CaseMetricScore.Category.PUBLIC_ATTENTION: Decimal("3.8"),
+                    CaseMetricScore.Category.CONCEPTUALIZATION: Decimal("4.1"),
+                    CaseMetricScore.Category.TIME_MANAGEMENT: Decimal("3.6"),
+                },
+                "history_entries": [
+                    (
+                        CaseHistoryEntry.EntryType.ASSIGNMENT,
+                        "Caso familiar asignado para seguimiento de cargas procesales y plan de trabajo.",
+                    ),
+                    (
+                        CaseHistoryEntry.EntryType.PROGRESS,
+                        "Se identificaron los documentos pendientes para la audiencia preliminar.",
+                    ),
+                ],
+            },
         ]
 
         created_cases = []
@@ -176,3 +211,4 @@ class Command(BaseCommand):
         self.stdout.write("Login professor demo 2: profesora.demo / Demo12345*")
         for academic_case in created_cases:
             self.stdout.write(f"Case detail URL: /cases/{academic_case.code}/")
+        self.stdout.write("Professor dashboard URL: /professor/dashboard/")
