@@ -313,11 +313,11 @@
   <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
   <div id="sidebar" class="sidebar">
 <h3 style="margin-bottom: 20px; color: white">Profesor</h3>
-  <a href="#">Menu Prinicipal</a>
-  <a href="#">Panel Académico</a>
+        <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+        <a href="{% url 'tasks:teacher_dashboard' %}">Panel academico</a>
   <a href="#">Notificaciones</a>
   <a href="#">Mi perfil</a>
-  <a href="#">Cerrar sesión</a>
+  <a href="{% url 'logout' %}">Cerrar sesion</a>
 
 
 </div>

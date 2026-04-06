@@ -1,0 +1,263 @@
+{% load tasks_extras %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ case.code }} | Historial academico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">Profesor</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+            <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+    <header class="case-header">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <div class="case-header__top">
+                <div>
+                    <p class="case-header__eyebrow">Historial academico del caso</p>
+                    <h1 class="case-header__code">{{ case.code }}</h1>
+                </div>
+                <div class="case-header__chips">
+                    <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
+                    <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
+                </div>
+            </div>
+            <h2 class="case-header__title">{{ case.title }}</h2>
+            <div class="case-header__meta">
+                <div class="meta-card">
+                    <span class="meta-card__label">Estudiante</span>
+                    <span class="meta-card__value">{{ case.student.name }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Profesor responsable</span>
+                    <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Fecha limite</span>
+                    <span class="meta-card__value">{{ case.due_date|date:"d/m/Y" }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Area juridica</span>
+                    <span class="meta-card__value">{{ case.legal_area }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="case-layout">
+        <section class="panel panel--description">
+            <h2 class="panel__title">Descripcion del caso</h2>
+            <p class="panel__text">{{ case.description }}</p>
+        </section>
+
+        <section class="panel panel--timeline">
+            <div class="panel__header">
+                <h2 class="panel__title">Trazabilidad del caso</h2>
+                <span class="panel__subtitle">Eventos cronologicos y retroalimentacion del profesor</span>
+            </div>
+
+            <details class="create-event">
+                <summary class="button button--primary">Agregar nuevo evento</summary>
+                <form method="post" action="{% url 'tasks:case_history_create' case.code %}" class="inline-form inline-form--create">
+                    {% csrf_token %}
+                    <label class="inline-form__field">
+                        <span>Tipo de evento</span>
+                        <select name="entry_type" required>
+                            {% for type_value, type_label in history_entries.model.EntryType.choices %}
+                                <option value="{{ type_value }}">{{ type_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="inline-form__field">
+                        <span>Descripcion</span>
+                        <textarea name="description" rows="4" placeholder="Describe el avance, la revision o la retroalimentacion." required></textarea>
+                    </label>
+                    <button type="submit" class="button button--ghost">Guardar evento</button>
+                </form>
+            </details>
+
+            <div class="timeline">
+                {% for entry in history_entries %}
+                    <article class="timeline-item">
+                        <div class="timeline-item__date">{{ entry.created_at|date:"d/m/Y" }}</div>
+                        <div class="timeline-item__content">
+                            <div class="timeline-item__type">{{ entry.get_entry_type_display }}</div>
+                            <p class="timeline-item__description">{{ entry.description }}</p>
+
+                            <details class="timeline-item__editor">
+                                <summary>Editar evento</summary>
+                                <form method="post" action="{% url 'tasks:case_history_edit' case.code entry.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <label class="inline-form__field">
+                                        <span>Tipo</span>
+                                        <select name="entry_type">
+                                            {% for type_value, type_label in entry.EntryType.choices %}
+                                                <option value="{{ type_value }}" {% if entry.entry_type == type_value %}selected{% endif %}>{{ type_label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label class="inline-form__field">
+                                        <span>Descripcion</span>
+                                        <textarea name="description" rows="3">{{ entry.description }}</textarea>
+                                    </label>
+                                    <button type="submit" class="button button--ghost">Guardar cambios</button>
+                                </form>
+                            </details>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">No hay trazabilidad registrada para este caso.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel panel--metrics">
+            <div class="panel__header">
+                <h2 class="panel__title">Notas academicas asociadas al caso</h2>
+                <span class="panel__subtitle">Escala de 0.0 a 5.0 por categoria</span>
+            </div>
+
+            <div class="metrics-list">
+                {% for row in metric_rows %}
+                    <div class="metric-row">
+                        <span class="metric-row__label">{{ row.label }}</span>
+
+                        {% if row.metric %}
+                            <form method="post" action="{% url 'tasks:case_metric_update' case.code row.metric.id %}" class="metric-form metric-form--{{ row.metric.score|score_bucket }}" data-auto-save="true">
+                                {% csrf_token %}
+                                <input type="number" name="score" min="0" max="5" step="0.1" value="{{ row.metric.score }}" class="metric-form__input metric-form__input--{{ row.metric.score|score_bucket }}">
+                                <span class="metric-form__message" aria-live="polite"></span>
+                            </form>
+                        {% else %}
+                            <div class="metric-form metric-form--empty">
+                                <span>No editable aun</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <script>
+    (function () {
+        const bucketClasses = ["good", "warning", "danger", "empty"];
+
+        function getScoreBucket(value) {
+            const numericValue = Number.parseFloat(value);
+            if (Number.isNaN(numericValue)) {
+                return "empty";
+            }
+            if (numericValue >= 4) {
+                return "good";
+            }
+            if (numericValue >= 3) {
+                return "warning";
+            }
+            return "danger";
+        }
+
+        function replaceBucketClass(element, prefix, nextBucket) {
+            bucketClasses.forEach((bucket) => element.classList.remove(prefix + bucket));
+            element.classList.add(prefix + nextBucket);
+        }
+
+        function getCsrfToken(form) {
+            const tokenInput = form.querySelector("input[name='csrfmiddlewaretoken']");
+            return tokenInput ? tokenInput.value : "";
+        }
+
+        document.querySelectorAll(".metric-form[data-auto-save='true']").forEach((form) => {
+            const input = form.querySelector("input[name='score']");
+            const message = form.querySelector(".metric-form__message");
+            let timeoutId = null;
+
+            if (!input) {
+                return;
+            }
+
+            const syncPreview = () => {
+                const bucket = getScoreBucket(input.value);
+                replaceBucketClass(form, "metric-form--", bucket);
+                replaceBucketClass(input, "metric-form__input--", bucket);
+            };
+
+            const persistScore = () => {
+                if (message) {
+                    message.textContent = "Guardando...";
+                }
+
+                const payload = new URLSearchParams();
+                payload.append("score", input.value);
+                payload.append("csrfmiddlewaretoken", getCsrfToken(form));
+
+                fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: payload.toString()
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error("No se pudo guardar la nota.");
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        input.value = data.score;
+                        syncPreview();
+                        if (message) {
+                            message.textContent = "Guardado";
+                            window.setTimeout(() => {
+                                message.textContent = "";
+                            }, 1200);
+                        }
+                    })
+                    .catch(() => {
+                        if (message) {
+                            message.textContent = "Error al guardar";
+                        }
+                    });
+            };
+
+            input.addEventListener("input", syncPreview);
+            input.addEventListener("change", () => {
+                syncPreview();
+                window.clearTimeout(timeoutId);
+                timeoutId = window.setTimeout(persistScore, 150);
+            });
+        });
+    }());
+    </script>
+    <script>
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>
