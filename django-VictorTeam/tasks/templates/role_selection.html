@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de acceso</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f5fb;
+      --card: #ffffff;
+      --text: #17181c;
+      --muted: #6c7080;
+      --accent: #5f5af6;
+      --accent-soft: rgba(95, 90, 246, 0.12);
+      --border: rgba(95, 90, 246, 0.14);
+      --shadow: 0 18px 40px rgba(30, 35, 90, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(95, 90, 246, 0.12), transparent 30%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page {
+      padding: 32px 24px 56px;
+    }
+
+    .brand img {
+      width: 170px;
+      max-width: 45vw;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin: 72px auto 44px;
+      text-align: center;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .role-card {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 34px 28px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .role-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(95, 90, 246, 0.32);
+      box-shadow: 0 24px 50px rgba(30, 35, 90, 0.18);
+    }
+
+    .role-card svg {
+      width: 104px;
+      height: 104px;
+      margin-bottom: 18px;
+      color: var(--accent);
+    }
+
+    .role-card h2 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      color: var(--accent);
+    }
+
+    .role-card p {
+      margin: 0;
+      color: #434857;
+      font-size: 1.02rem;
+      line-height: 1.45;
+    }
+
+    .role-button {
+      all: unset;
+      display: block;
+      width: 100%;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+
+      .hero {
+        margin-top: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="brand">
+      <img src="{% static 'img/Icesi-Logo.png' %}" alt="Universidad Icesi">
+    </div>
+
+    <section class="hero">
+      <h1>Bienvenido al Consultorio Juridico</h1>
+      <p>Selecciona tu perfil para ingresar al sistema.</p>
+    </section>
+
+    <section class="grid">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="role" value="student">
+        <button type="submit" class="role-button">
+          <article class="role-card">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 43L60 26L105 43L60 60L15 43Z" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+              <path d="M32 52V72C32 79 45 87 60 87C75 87 88 79 88 72V52" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M101 45V78" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="101" cy="84" r="5.5" stroke="currentColor" stroke-width="3"/>
+            </svg>
+            <h2>Estudiante</h2>
+            <p>Accede para gestionar tus casos asignados y revisar tu avance academico.</p>
+          </article>
+        </button>
+      </form>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="role" value="teacher">
+        <button type="submit" class="role-button">
+          <article class="role-card">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="30" r="18" stroke="currentColor" stroke-width="3.4"/>
+              <path d="M34 93V72C34 57 46 46 60 46C74 46 86 57 86 72V93" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M29 56L17 84" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M17 84H34" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M79 56L103 67V93" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M56 61L66 76L82 65" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Profesor</h2>
+            <p>Gestiona tus grupos, revisa el progreso de tus estudiantes y califica sus casos.</p>
+          </article>
+        </button>
+      </form>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="role" value="admin">
+        <button type="submit" class="role-button">
+          <article class="role-card">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="44" cy="34" r="17" stroke="currentColor" stroke-width="3.4"/>
+              <path d="M20 92V76C20 61 31 50 44 50C57 50 68 61 68 76V92" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <rect x="67" y="46" width="33" height="27" rx="4" stroke="currentColor" stroke-width="3.4"/>
+              <path d="M73 82H97" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M85 73V82" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M79 92H91" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+            <h2>Administrador</h2>
+            <p>Configura el sistema, gestiona usuarios y supervisa el funcionamiento general.</p>
+          </article>
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
