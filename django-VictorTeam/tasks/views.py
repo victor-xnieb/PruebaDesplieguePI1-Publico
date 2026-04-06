@@ -1,10 +1,11 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import render, redirect
 
 from .models import Student, UserRole
 
+@login_required(login_url='role_selection')
 def register_student(request):
     error = None
 
@@ -85,10 +86,101 @@ def role_login(request):
 def access_success(request):
     role_profile = getattr(request.user, 'role_profile', None)
 
+    if role_profile is None:
+        return render(request, 'access_success.html', {
+            'user_role': '',
+        })
+
+    dashboard_by_role = {
+        UserRole.STUDENT: 'student_dashboard',
+        UserRole.TEACHER: 'teacher_dashboard',
+        UserRole.ADMIN: 'access_success',
+    }
+
+    destination = dashboard_by_role.get(role_profile.role, 'access_success')
+
+    if destination != 'access_success':
+        return redirect(destination)
+
     return render(request, 'access_success.html', {
-        'user_role': role_profile.get_role_display() if role_profile else '',
+        'user_role': role_profile.get_role_display(),
     })
 
 
 def success(request):
     return render(request, 'success.html')
+
+
+@login_required(login_url='role_selection')
+def logout_view(request):
+    logout(request)
+    request.session.pop('selected_role', None)
+    return redirect('role_selection')
+
+
+@login_required(login_url='role_selection')
+def student_dashboard(request):
+    notifications = [
+        {
+            'title': 'CJ-2026-184',
+            'description': 'El caso CJ-2026-184 requiere una actuacion obligatoria antes del 18 de marzo de 2026',
+            'color': '#ff1515',
+        },
+        {
+            'title': 'Actualizacion requerida en seguimiento academico',
+            'description': 'Tienes una observacion sin atender en tu panel de seguimiento. Es necesario revisarla y dar respuesta cuanto antes para mantener al dia tu proceso y evitar consecuencias academicas.',
+            'color': '#eff043',
+        },
+        {
+            'title': 'Nuevo caso asignado',
+            'description': 'Andres, un nuevo caso con codigo FAM-308 se te ha asignado. Revisa tu panel de casos para ver mas informacion sobre el.',
+            'color': '#5b57ec',
+        },
+    ]
+
+    services = [
+        {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
+        {'name': 'Obtener metricas academicas', 'color': '#000000', 'url': '#'},
+        {'name': 'Revisar notas asociadas a casos', 'color': '#d56a14', 'url': '#'},
+        {'name': 'Revisar mis asistencias', 'color': '#9747ff', 'url': '#'},
+    ]
+
+    return render(request, 'student_dashboard.html', {
+        'notifications': notifications,
+        'services': services,
+        'role_name': 'Estudiante',
+    })
+
+
+@login_required(login_url='role_selection')
+def teacher_dashboard(request):
+    notifications = [
+        {
+            'title': 'Caso proximo a vencer',
+            'description': 'El caso CJ-2026-184 asignado a Andres Zeng tiene una fecha limite dentro de las proximas 24 horas. Revisa el avance del caso y valida si se requiere intervencion o reasignacion.',
+            'color': '#ff1515',
+        },
+        {
+            'title': 'Acumulacion de memos',
+            'description': 'El estudiante Juan Torres alcanzo 3 memos disciplinarios. El sistema genero una alerta de sancion automatica y requiere revision del profesor.',
+            'color': '#ff1515',
+        },
+        {
+            'title': 'Caso sin actualizacion critica',
+            'description': 'El estudiante Andres Perez no registra movimientos en el caso FAM-308 desde hace 7 dias. Se recomienda revisar el seguimiento para evitar retrasos en el proceso.',
+            'color': '#eff043',
+        },
+    ]
+
+    services = [
+        {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
+        {'name': 'Panel academico', 'color': '#000000', 'url': '#'},
+        {'name': 'Registrar notas', 'color': '#d56a14', 'url': '#'},
+        {'name': 'Crear observaciones', 'color': '#9747ff', 'url': '#'},
+    ]
+
+    return render(request, 'teacher_dashboard.html', {
+        'notifications': notifications,
+        'services': services,
+        'role_name': 'Profesor',
+    })
