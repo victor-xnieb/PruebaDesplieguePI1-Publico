@@ -2,7 +2,7 @@
 
 # VictorTeam
 
-Aplicacion Django para el Consultorio Juridico ICESI. La rama `dev` contiene el estado integrado del proyecto con control de acceso por rol, menus principales, registro de estudiante con carga de PDF y modulo academico del profesor.
+Aplicacion Django para el Consultorio Juridico ICESI. Hasta el momento contiene el estado integrado del proyecto con control de acceso por rol, menus principales, registro de estudiante con carga de PDF y modulo academico del profesor.
 
 ## Ejecucion del codigo
 
