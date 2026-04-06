@@ -11,6 +11,9 @@ class AccessControlTest(TestCase):
         self.student_user = User.objects.create_user(username="estudiante1", password="clave123")
         UserRole.objects.create(user=self.student_user, role=UserRole.STUDENT)
 
+        self.teacher_user = User.objects.create_user(username="profesor1", password="profe123")
+        UserRole.objects.create(user=self.teacher_user, role=UserRole.TEACHER)
+
         self.admin_user = User.objects.create_user(username="admin1", password="admin123")
         UserRole.objects.create(user=self.admin_user, role=UserRole.ADMIN)
 
@@ -85,6 +88,14 @@ class AccessControlTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Este usuario no tiene permisos para ingresar con el rol seleccionado.")
+
+    def test_teacher_dashboard_links_to_professor_academic_panel(self):
+        self.client.force_login(self.teacher_user)
+
+        response = self.client.get(reverse("tasks:teacher_dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("tasks:professor_dashboard"))
 
 
 class StudentRegistrationTest(TestCase):
@@ -196,3 +207,14 @@ class StudentRegistrationTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "El documento debe cargarse en formato PDF.")
         self.assertEqual(Student.objects.count(), 0)
+
+    def test_register_student_page_exposes_teacher_navigation_links(self):
+        teacher_user = User.objects.create_user(username="profesor2", password="profe123")
+        UserRole.objects.create(user=teacher_user, role=UserRole.TEACHER)
+        self.client.force_login(teacher_user)
+
+        response = self.client.get(reverse("tasks:register_student"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("tasks:teacher_dashboard"))
+        self.assertContains(response, reverse("tasks:professor_dashboard"))

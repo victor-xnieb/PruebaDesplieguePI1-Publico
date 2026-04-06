@@ -63,6 +63,8 @@ class AcademicCaseViewsTestCase(TestCase):
         self.assertContains(response, "/static/tasks/img/icesi-logo.png")
         self.assertContains(response, "metric-form--good")
         self.assertContains(response, "metric-form--warning")
+        self.assertContains(response, reverse("tasks:teacher_dashboard"))
+        self.assertContains(response, reverse("tasks:professor_dashboard"))
 
     def test_case_history_create_view_creates_a_new_entry(self):
         response = self.client.post(

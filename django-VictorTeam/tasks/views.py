@@ -204,7 +204,7 @@ def teacher_dashboard(request):
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
-        {'name': 'Panel academico', 'color': '#000000', 'url': '#'},
+        {'name': 'Panel academico', 'color': '#000000', 'url': 'professor_dashboard'},
         {'name': 'Registrar notas', 'color': '#d56a14', 'url': '#'},
         {'name': 'Crear observaciones', 'color': '#9747ff', 'url': '#'},
     ]

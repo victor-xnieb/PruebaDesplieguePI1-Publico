@@ -14,11 +14,9 @@
   <aside id="sidebar" class="app-sidebar">
     <h3 class="app-sidebar__title">Profesor</h3>
     <nav class="app-sidebar__nav">
-      <a class="app-sidebar__link" href="#">Menu principal</a>
-      <a class="app-sidebar__link" href="#">Panel academico</a>
-      <a class="app-sidebar__link" href="#">Notificaciones</a>
-      <a class="app-sidebar__link" href="#">Mi perfil</a>
-      <a class="app-sidebar__link" href="#">Cerrar sesion</a>
+      <a class="app-sidebar__link" href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+      <a class="app-sidebar__link" href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+      <a class="app-sidebar__link" href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
     </nav>
   </aside>
   <div id="overlay" class="app-overlay" onclick="toggleSidebar()"></div>

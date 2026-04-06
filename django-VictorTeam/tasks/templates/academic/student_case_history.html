@@ -12,10 +12,25 @@
     <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
 </head>
 <body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">Profesor</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+            <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
     <header class="case-header">
         <div class="case-header__bar"></div>
         <div class="brand-bar">
             <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
             </div>
         </div>
@@ -237,6 +252,12 @@
             });
         });
     }());
+    </script>
+    <script>
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
     </script>
 </body>
 </html>

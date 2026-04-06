@@ -66,6 +66,7 @@ body.academic-body {
     justify-content: center;
     gap: 18px;
     color: #ffffff;
+    position: relative;
 }
 
 .brand-lockup__image {
@@ -73,6 +74,82 @@ body.academic-body {
     max-width: min(360px, 100%);
     width: auto;
     display: block;
+}
+
+.brand-lockup__menu-button {
+    position: absolute;
+    left: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56px;
+    height: 56px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.brand-lockup__menu-button span {
+    display: block;
+    width: 34px;
+    height: 3px;
+    background: #ffffff;
+}
+
+.academic-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 280px;
+    background: #3c3abf;
+    color: #ffffff;
+    padding: 108px 24px 24px;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    z-index: 30;
+    box-shadow: 0 20px 40px rgba(18, 20, 34, 0.28);
+}
+
+.academic-sidebar--open {
+    transform: translateX(0);
+}
+
+.academic-sidebar__title {
+    margin: 0 0 18px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.academic-sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.academic-sidebar__nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.academic-overlay {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: rgba(10, 12, 25, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 29;
+}
+
+.academic-overlay--visible {
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .case-header__content {
@@ -712,6 +789,12 @@ body.academic-body {
     .dashboard-layout {
         padding-left: 18px;
         padding-right: 18px;
+    }
+
+    .brand-lockup__menu-button {
+        left: 18px;
+        width: 48px;
+        height: 48px;
     }
 
     .dashboard-search {

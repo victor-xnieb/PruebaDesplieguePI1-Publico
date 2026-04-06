@@ -11,9 +11,24 @@
   <link rel="stylesheet" href="{% static 'tasks/css/app.css' %}">
 </head>
 <body class="app-body">
+  <aside id="sidebar" class="app-sidebar">
+    <h3 class="app-sidebar__title">Profesor</h3>
+    <nav class="app-sidebar__nav">
+      <a class="app-sidebar__link" href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+      <a class="app-sidebar__link" href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+      <a class="app-sidebar__link" href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+    </nav>
+  </aside>
+  <div id="overlay" class="app-overlay" onclick="toggleSidebar()"></div>
+
   <header class="topbar">
     <div class="topbar__line"></div>
-    <div class="topbar__content">
+    <div class="topbar__content topbar__content--menu">
+      <button class="topbar__menu" type="button" aria-label="Abrir menu" onclick="toggleSidebar()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <img class="topbar__logo" src="{% static 'img/Icesi-Logo.png' %}" alt="Universidad Icesi">
     </div>
   </header>
@@ -61,5 +76,11 @@
       </div>
     </section>
   </main>
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('is-open');
+      document.getElementById('overlay').classList.toggle('is-visible');
+    }
+  </script>
 </body>
 </html>

@@ -33,7 +33,7 @@
 
     .topbar {
       background: var(--brand);
-      min-height: 148px;
+      min-height: 100px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -43,11 +43,11 @@
 
     .menu-button {
       position: absolute;
-      left: 52px;
+      left: 32px;
       top: 50%;
       transform: translateY(-50%);
-      width: 72px;
-      height: 72px;
+      width: 56px;
+      height: 56px;
       border: none;
       background: transparent;
       display: grid;
@@ -57,14 +57,16 @@
     }
 
     .menu-button svg {
-      width: 52px;
-      height: 52px;
+      width: 38px;
+      height: 38px;
       stroke: #ffffff;
-      stroke-width: 2.6;
+      stroke-width: 2.2;
     }
 
     .brand img {
-      width: min(286px, 46vw);
+      height: 70px;
+      width: auto;
+      max-width: min(360px, 46vw);
       display: block;
     }
 
@@ -248,17 +250,18 @@
 
     @media (max-width: 640px) {
       .topbar {
-        min-height: 118px;
+        min-height: 92px;
       }
 
       .menu-button {
         left: 16px;
-        width: 56px;
-        height: 56px;
+        width: 48px;
+        height: 48px;
       }
 
       .brand img {
-        width: min(210px, 62vw);
+        height: 58px;
+        max-width: min(280px, 62vw);
       }
 
       .layout {
@@ -282,6 +285,7 @@
   <aside id="sidebar" class="sidebar">
     <h3>{{ role_name }}</h3>
     <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+    <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
     <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
     <a href="#">Notificaciones</a>
     <a href="#">Mi perfil</a>
@@ -340,7 +344,7 @@
 
         <div class="stack">
           {% for service in services %}
-            <a class="service-card" href="{% if service.url == 'register_student' %}{% url 'tasks:register_student' %}{% else %}{{ service.url }}{% endif %}" style="--status-color: {{ service.color }};">
+            <a class="service-card" href="{% if service.url == 'register_student' %}{% url 'tasks:register_student' %}{% elif service.url == 'professor_dashboard' %}{% url 'tasks:professor_dashboard' %}{% else %}{{ service.url }}{% endif %}" style="--status-color: {{ service.color }};">
               <span>{{ service.name }}</span>
               <div class="service-actions">
                 <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -27,14 +27,14 @@ body.app-body {
 }
 
 .topbar__line {
-    height: 10px;
-    background: rgba(255, 255, 255, 0.12);
+    height: 12px;
+    background: transparent;
 }
 
 .topbar__content {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 18px 32px;
+    padding: 16px 32px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -42,11 +42,11 @@ body.app-body {
 
 .topbar__content--menu {
     position: relative;
-    min-height: 136px;
+    min-height: 88px;
 }
 
 .topbar__logo {
-    height: 68px;
+    height: 70px;
     width: auto;
     display: block;
 }
@@ -56,20 +56,20 @@ body.app-body {
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: 68px;
-    height: 68px;
+    width: 56px;
+    height: 56px;
     border: 0;
     background: transparent;
     display: grid;
     align-content: center;
-    gap: 8px;
-    padding: 16px 12px;
+    gap: 7px;
+    padding: 12px 11px;
     cursor: pointer;
 }
 
 .topbar__menu span {
     display: block;
-    height: 4px;
+    height: 3px;
     background: #ffffff;
 }
 
@@ -291,12 +291,12 @@ body.app-body {
     }
 
     .topbar__menu {
-        width: 54px;
-        height: 54px;
-        padding: 12px 10px;
+        width: 48px;
+        height: 48px;
+        padding: 11px 9px;
     }
 
     .topbar__content--menu {
-        min-height: 110px;
+        min-height: 82px;
     }
 }
