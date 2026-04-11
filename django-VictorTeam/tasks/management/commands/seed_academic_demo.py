@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student
+from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student, UserRole
 
 
 class Command(BaseCommand):
@@ -70,6 +70,25 @@ class Command(BaseCommand):
                 defaults=student_data,
             )
             students[student.code] = student
+
+        student_user, created = user_model.objects.get_or_create(
+            username="estudiante_demo",
+            defaults={
+                "first_name": "Estudiante",
+                "last_name": "Demo",
+                "email": "estudiante.demo@icesi.edu.co",
+            },
+        )
+        if created:
+            student_user.set_password("Demo12345*")
+            student_user.save()
+
+        UserRole.objects.update_or_create(
+            user=student_user,
+            defaults={"role": UserRole.STUDENT},
+        )
+        students["2026003"].user = student_user
+        students["2026003"].save(update_fields=["user"])
 
         today = timezone.localdate()
         cases_data = [
@@ -209,6 +228,8 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo academic data created successfully."))
         self.stdout.write("Login professor demo: profesor.demo / Demo12345*")
         self.stdout.write("Login professor demo 2: profesora.demo / Demo12345*")
+        self.stdout.write("Login student demo: estudiante_demo / Demo12345*")
         for academic_case in created_cases:
             self.stdout.write(f"Case detail URL: /cases/{academic_case.code}/")
         self.stdout.write("Professor dashboard URL: /professor/dashboard/")
+        self.stdout.write("Student metrics URL: /students/metrics/")
