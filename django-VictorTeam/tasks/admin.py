@@ -6,8 +6,17 @@ from .models import UserRole
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("code", "name", "email", "eps", "academic_load", "document_name")
-    search_fields = ("code", "name", "first_name", "last_name", "email", "document_name", "eps")
+    list_display = ("code", "name", "user", "email", "eps", "academic_load", "document_name")
+    search_fields = (
+        "code",
+        "name",
+        "first_name",
+        "last_name",
+        "email",
+        "document_name",
+        "eps",
+        "user__username",
+    )
 
 
 admin.site.register(UserRole)

@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .models import Student, UserRole
 
@@ -170,7 +171,11 @@ def student_dashboard(request):
 
     services = [
         {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
-        {'name': 'Obtener metricas academicas', 'color': '#000000', 'url': '#'},
+        {
+            'name': 'Obtener metricas academicas',
+            'color': '#000000',
+            'url': reverse('tasks:student_academic_metrics'),
+        },
         {'name': 'Revisar notas asociadas a casos', 'color': '#d56a14', 'url': '#'},
         {'name': 'Revisar mis asistencias', 'color': '#9747ff', 'url': '#'},
     ]

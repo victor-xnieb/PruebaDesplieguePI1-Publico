@@ -4,8 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore
+from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_history_service import get_case_detail_context
+from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
 
 
@@ -18,6 +19,46 @@ def professor_dashboard(request):
         priority=request.GET.get("priority", ""),
     )
     return render(request, "academic/professor_dashboard.html", context)
+
+
+def _render_student_metrics_forbidden(request):
+    return render(
+        request,
+        "academic/student_metrics.html",
+        {
+            "dashboard_title": "Metricas academicas",
+            "permission_error": (
+                "No tienes permisos suficientes para consultar estas metricas academicas."
+            ),
+            "role_name": "Estudiante",
+        },
+        status=403,
+    )
+
+
+@login_required(login_url="tasks:role_selection")
+def student_academic_metrics(request, student_id=None):
+    role_profile = getattr(request.user, "role_profile", None)
+    student_profile = getattr(request.user, "student_profile", None)
+
+    if (
+        role_profile is None
+        or role_profile.role != UserRole.STUDENT
+        or student_profile is None
+    ):
+        return _render_student_metrics_forbidden(request)
+
+    if student_id is not None and student_profile.pk != student_id:
+        return _render_student_metrics_forbidden(request)
+
+    context = get_student_metrics_context(
+        student_profile,
+        start_date=request.GET.get("start_date", ""),
+        end_date=request.GET.get("end_date", ""),
+        legal_area=request.GET.get("legal_area", ""),
+    )
+    context["role_name"] = "Estudiante"
+    return render(request, "academic/student_metrics.html", context)
 
 
 @login_required

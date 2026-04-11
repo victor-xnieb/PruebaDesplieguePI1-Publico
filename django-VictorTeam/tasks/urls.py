@@ -18,6 +18,16 @@ urlpatterns = [
         views_academic.professor_dashboard,
         name="professor_dashboard",
     ),
+    path(
+        "students/metrics/",
+        views_academic.student_academic_metrics,
+        name="student_academic_metrics",
+    ),
+    path(
+        "students/<int:student_id>/metrics/",
+        views_academic.student_academic_metrics,
+        name="student_academic_metrics_detail",
+    ),
     path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
     path(
         "cases/<str:case_code>/history/create/",

@@ -607,6 +607,144 @@ body.academic-body {
     display: inline-flex;
 }
 
+.button--secondary {
+    background: #ffffff;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.button--secondary:hover {
+    background: #f5f7fa;
+}
+
+.student-metrics-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(170px, 1fr)) auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.student-metrics-filters__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.student-metrics-filters__field span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.student-metrics-filters__field input,
+.student-metrics-filters__field select {
+    min-height: 52px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    padding: 12px 14px;
+    font: inherit;
+    border-radius: 0;
+}
+
+.student-metrics-filters__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.student-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.student-metric-card {
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    border-radius: 0;
+    padding: 18px;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.student-metric-card__label {
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+.student-metric-card__value {
+    color: var(--color-text);
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.student-metric-card__value--text {
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.student-case-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.student-case-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    border-radius: 0;
+    padding: 18px;
+}
+
+.student-case-row__code {
+    margin: 0 0 6px;
+    color: var(--color-brand);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.student-case-row__title {
+    margin: 0 0 6px;
+    color: var(--color-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.student-case-row__meta {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.empty-state--prominent,
+.permission-state {
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    border-radius: 0;
+    color: var(--color-muted);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 0;
+    padding: 22px;
+}
+
 .metrics-list {
     display: flex;
     flex-direction: column;
@@ -739,6 +877,18 @@ body.academic-body {
         grid-template-columns: 1fr 1fr;
     }
 
+    .student-metrics-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .student-metrics-filters__actions {
+        grid-column: 1 / -1;
+    }
+
+    .student-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .dashboard-filters {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -799,6 +949,16 @@ body.academic-body {
 
     .dashboard-search {
         grid-template-columns: 1fr;
+    }
+
+    .student-metrics-filters,
+    .student-metrics-grid,
+    .student-case-row {
+        grid-template-columns: 1fr;
+    }
+
+    .student-metrics-filters__actions {
+        flex-direction: column;
     }
 
     .dashboard-filters {
