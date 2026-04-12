@@ -216,5 +216,6 @@ class StudentRegistrationTest(TestCase):
         response = self.client.get(reverse("tasks:register_student"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Volver al menu principal")
         self.assertContains(response, reverse("tasks:teacher_dashboard"))
         self.assertContains(response, reverse("tasks:professor_dashboard"))

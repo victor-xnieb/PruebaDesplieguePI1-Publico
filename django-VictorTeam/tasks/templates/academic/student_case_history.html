@@ -35,6 +35,7 @@
             </div>
         </div>
         <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:professor_dashboard' %}" onclick="return navigateBack(event);">Volver al panel academico</a>
             <div class="case-header__top">
                 <div>
                     <p class="case-header__eyebrow">Historial academico del caso</p>
@@ -162,6 +163,21 @@
         </section>
     </main>
     <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
     (function () {
         const bucketClasses = ["good", "warning", "danger", "empty"];
 

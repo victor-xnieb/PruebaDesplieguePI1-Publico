@@ -63,6 +63,7 @@ class AcademicCaseViewsTestCase(TestCase):
         self.assertContains(response, "/static/tasks/img/icesi-logo.png")
         self.assertContains(response, "metric-form--good")
         self.assertContains(response, "metric-form--warning")
+        self.assertContains(response, "Volver al panel academico")
         self.assertContains(response, reverse("tasks:teacher_dashboard"))
         self.assertContains(response, reverse("tasks:professor_dashboard"))
 

@@ -112,5 +112,6 @@ class ProfessorDashboardViewTestCase(TestCase):
     def test_professor_dashboard_view_exposes_menu_links(self):
         response = self.client.get(reverse("tasks:professor_dashboard"))
 
+        self.assertContains(response, "Volver al menu principal")
         self.assertContains(response, reverse("tasks:teacher_dashboard"))
         self.assertContains(response, reverse("tasks:professor_dashboard"))

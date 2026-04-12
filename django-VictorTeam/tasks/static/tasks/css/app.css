@@ -83,8 +83,36 @@ body.app-body {
     margin-bottom: 30px;
 }
 
+.page-back-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin: 16px 0 80px;
+    padding: 12px 18px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow-panel);
+}
+
+.page-back-link::before {
+    content: "\2190";
+    color: var(--color-brand);
+    font-size: 16px;
+    line-height: 1;
+}
+
+.page-back-link:hover {
+    background: #eef1ff;
+    border-color: #c8cdf8;
+}
+
 .page-eyebrow {
-    margin: 0 0 10px;
+    margin: 0 0 22px;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -284,6 +312,11 @@ body.app-body {
 
     .panel {
         padding: 22px;
+    }
+
+    .page-back-link {
+        width: 100%;
+        justify-content: center;
     }
 
     .button-row {

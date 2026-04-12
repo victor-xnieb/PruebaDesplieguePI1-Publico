@@ -36,6 +36,7 @@
             </div>
         </div>
         <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:student_dashboard' %}" onclick="return navigateBack(event);">Volver al menu principal</a>
             <div class="case-header__top case-header__top--stacked">
                 <div>
                     <p class="case-header__eyebrow">Gestion academica del estudiante</p>
@@ -129,6 +130,21 @@
     </main>
 
     <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
     function toggleAcademicSidebar() {
         document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
         document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");

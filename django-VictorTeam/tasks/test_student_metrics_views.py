@@ -74,6 +74,7 @@ class StudentMetricsViewTestCase(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "academic/student_metrics.html")
+        self.assertContains(response, "Volver al menu principal")
         self.assertContains(response, "Metricas academicas")
         self.assertContains(response, "Casos asignados")
         self.assertContains(response, "Casos cerrados")
