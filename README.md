@@ -6,7 +6,33 @@ Aplicacion Django para el Consultorio Juridico ICESI. Hasta el momento contiene 
 
 ## Ejecucion del codigo
 
-Ejecuta estos comandos en este orden desde la raiz del repositorio:
+### Opcion recomendada: PostgreSQL
+
+1. Crea una base de datos PostgreSQL llamada `victorteam` desde pgAdmin o con `createdb victorteam`.
+2. Copia `django-VictorTeam/.env.example` a `.env` o define las variables de entorno en tu terminal.
+3. Ejecuta estos comandos desde la raiz del repositorio:
+
+```powershell
+$env:DB_ENGINE="postgresql"
+$env:DB_NAME="victorteam"
+$env:DB_USER="postgres"
+$env:DB_PASSWORD="postgres"
+$env:DB_HOST="localhost"
+$env:DB_PORT="5432"
+
+cd .\django-VictorTeam\
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py bootstrap_demo
+python manage.py runserver
+```
+
+Al abrir la aplicacion, si la base no tiene casos academicos demo, el proyecto los carga automaticamente en las tablas reales (`Case`, `CaseHistoryEntry` y `CaseMetricScore`). `seed_academic_demo` sigue disponible por si quieren refrescar manualmente esos datos.
+
+### Opcion local de respaldo: SQLite
+
+Si aun no tienes PostgreSQL instalado, el proyecto mantiene un respaldo local con SQLite para no bloquear pruebas internas del equipo:
 
 ```powershell
 cd .\django-VictorTeam\
@@ -14,17 +40,15 @@ cd .\django-VictorTeam\
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py bootstrap_demo
-python manage.py seed_academic_demo
 python manage.py runserver
 ```
 
-Si vienes de cambiar entre muchas ramas y aparece un error de migraciones o de tablas ya existentes, elimina la base local y repite:
+Si vienes de cambiar entre muchas ramas y aparece un error con la base local SQLite, elimina la base y repite:
 
 ```powershell
 del .\db.sqlite3
 python manage.py migrate
 python manage.py bootstrap_demo
-python manage.py seed_academic_demo
 python manage.py runserver
 ```
 
@@ -35,6 +59,7 @@ python manage.py runserver
 - Menu del estudiante: `http://127.0.0.1:8000/dashboard/student/`
 - Menu del profesor: `http://127.0.0.1:8000/dashboard/teacher/`
 - Registro de estudiante: `http://127.0.0.1:8000/students/register/`
+- Metricas academicas del estudiante: `http://127.0.0.1:8000/students/metrics/`
 - Panel academico del profesor: `http://127.0.0.1:8000/professor/dashboard/`
 - Detalle academico del caso: `http://127.0.0.1:8000/cases/CJ-2026-184/`
 - Admin de Django: `http://127.0.0.1:8000/admin/`
@@ -47,8 +72,9 @@ Usuarios creados por `python manage.py bootstrap_demo`:
 - Profesor: `profesor_demo / Demo12345*`
 - Administrador: `admin_demo / Demo12345*`
 
-Usuarios creados por `python manage.py seed_academic_demo`:
+Usuarios creados automaticamente al abrir la aplicacion o por `python manage.py seed_academic_demo`:
 
+- Estudiante con metricas: `estudiante_demo / Demo12345*`
 - Profesor academico 1: `profesor.demo / Demo12345*`
 - Profesor academico 2: `profesora.demo / Demo12345*`
 
@@ -98,10 +124,18 @@ Usuarios creados por `python manage.py seed_academic_demo`:
 - Navegacion directa desde cada tarjeta al detalle academico del caso.
 - Menu hamburguesa con acceso al menu principal, panel academico y registro de estudiante.
 
+### 6. Metricas academicas del estudiante
+
+- Vista propia del estudiante para consultar sus metricas.
+- Tarjetas con cantidad de casos asignados, casos cerrados, avance, tiempo promedio de atencion y rendimiento promedio.
+- Filtros por rango de fechas y sala juridica.
+- Restriccion de acceso para impedir que un estudiante consulte metricas de otro.
+
 ## Base tecnica actual
 
 - Framework: Django
-- Base de datos por defecto: SQLite (`django-VictorTeam/db.sqlite3`)
+- Base de datos recomendada para desarrollo y despliegue: PostgreSQL
+- Respaldo local opcional: SQLite (`django-VictorTeam/db.sqlite3`)
 - App principal: `tasks`
 - Modelos principales:
   - `Student`
@@ -111,6 +145,7 @@ Usuarios creados por `python manage.py seed_academic_demo`:
   - `CaseMetricScore`
 - Servicios:
   - `tasks/services/academic_history_service.py`
+  - `tasks/services/student_metrics_service.py`
   - `tasks/services/teacher_dashboard_service.py`
 
 ## Pruebas

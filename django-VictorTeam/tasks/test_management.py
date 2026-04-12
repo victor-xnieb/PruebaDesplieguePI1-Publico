@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student
+from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student, UserRole
 
 
 class SeedAcademicDemoCommandTestCase(TestCase):
@@ -15,6 +15,7 @@ class SeedAcademicDemoCommandTestCase(TestCase):
 
         professor = get_user_model().objects.get(username="profesor.demo")
         self.assertTrue(professor.is_staff)
+        self.assertEqual(professor.role_profile.role, UserRole.TEACHER)
         self.assertTrue(Student.objects.filter(code="2026003").exists())
         self.assertTrue(Case.objects.filter(code="CJ-2026-184").exists())
         self.assertTrue(CaseHistoryEntry.objects.filter(case__code="CJ-2026-184").exists())

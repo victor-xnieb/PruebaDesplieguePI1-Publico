@@ -24,6 +24,17 @@ Desde la terminal ubicada en `django-VictorTeam`:
 python manage.py runserver
 ```
 
+Si vas a trabajar con PostgreSQL, define antes las variables de entorno:
+
+```powershell
+$env:DB_ENGINE="postgresql"
+$env:DB_NAME="victorteam"
+$env:DB_USER="postgres"
+$env:DB_PASSWORD="postgres"
+$env:DB_HOST="localhost"
+$env:DB_PORT="5432"
+```
+
 Para revisar que todo este bien:
 
 ```powershell
@@ -33,20 +44,24 @@ python manage.py test
 
 ## 4. Inicializar la base local
 
-Si clonas el proyecto de cero:
+Si clonas el proyecto de cero y ya tienes PostgreSQL listo:
 
 ```powershell
 python manage.py migrate
 python manage.py bootstrap_demo
 ```
 
-Eso crea usuarios de prueba y deja el admin listo.
+Si todavia no tienes PostgreSQL, puedes trabajar temporalmente sin las variables anteriores y el proyecto usara SQLite como respaldo local.
+
+Eso crea usuarios de prueba y deja el admin listo. Los casos academicos demo se cargan automaticamente al primer uso de la aplicacion; si quieres refrescarlos manualmente tambien puedes ejecutar `python manage.py seed_academic_demo`.
 
 ## 5. Credenciales de desarrollo
 
 - `estudiante_demo / Demo12345*`
 - `profesor_demo / Demo12345*`
 - `admin_demo / Demo12345*`
+- `profesor.demo / Demo12345*`
+- `profesora.demo / Demo12345*`
 
 El usuario `admin_demo` tambien entra a `/admin/`.
 
