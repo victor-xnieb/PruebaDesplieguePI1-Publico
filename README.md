@@ -2,91 +2,43 @@
 
 # VictorTeam
 
-Aplicacion Django para el Consultorio Juridico ICESI. El proyecto integra autenticacion por rol, menus principales para estudiante y profesor, registro de estudiantes con carga de PDF y un modulo academico para seguimiento de casos, historial y metricas.
+Aplicacion web desarrollada en Django para apoyar el trabajo del Consultorio Juridico ICESI. Actualmente permite autenticacion por roles, menus diferenciados para estudiante y profesor, registro de estudiantes, panel academico del profesor, seguimiento historico de casos y consulta de metricas academicas del estudiante.
 
-## Como ejecutar el proyecto
+## Como correr la aplicacion
 
-### Opcion 1. Usar PostgreSQL local
-
-1. Crea una base de datos PostgreSQL llamada `victorteam`.
-2. Crea el archivo `django-VictorTeam/.env` con este contenido base:
-
-```env
-DB_ENGINE=postgresql
-DB_NAME=victorteam
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-3. Ejecuta estos comandos desde la raiz del repositorio:
+Para una revision rapida, el proyecto puede ejecutarse con SQLite sin necesidad de configurar una base de datos externa. Desde la raiz del repositorio, ejecuta estos comandos en PowerShell:
 
 ```powershell
 cd .\django-VictorTeam\
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python manage.py check
+python manage.py test
 python manage.py migrate
 python manage.py bootstrap_demo
 python manage.py runserver
 ```
 
-### Opcion 2. Usar una base PostgreSQL remota
+- `python manage.py check` valida que la configuracion general de Django este correcta.
+- `python manage.py test` ejecuta las pruebas automatizadas del proyecto.
+- `python manage.py migrate` crea o actualiza las tablas de la base local.
+- `python manage.py bootstrap_demo` crea los usuarios demo principales.
+- `python manage.py runserver` levanta la aplicacion en `http://127.0.0.1:8000/`.
 
-Si el equipo ya cuenta con una base compartida, puedes usar una conexion remota configurando `DATABASE_URL` en `django-VictorTeam/.env`:
-
-```env
-DATABASE_URL=postgresql://usuario:password@host:5432/base_de_datos?sslmode=require
-```
-
-Luego ejecuta:
+Si ya habias corrido el proyecto antes y quieres volver a probarlo desde una base local limpia, puedes borrar `db.sqlite3` y repetir la misma secuencia:
 
 ```powershell
 cd .\django-VictorTeam\
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py bootstrap_demo
-python manage.py runserver
-```
-
-### Opcion 3. Respaldo local con SQLite
-
-Si no tienes PostgreSQL instalado, el proyecto conserva un respaldo local con SQLite:
-
-```powershell
-cd .\django-VictorTeam\
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py bootstrap_demo
-python manage.py runserver
-```
-
-Si la base local presenta errores despues de cambiar entre varias ramas:
-
-```powershell
 del .\db.sqlite3
+.\.venv\Scripts\Activate.ps1
 python manage.py migrate
 python manage.py bootstrap_demo
 python manage.py runserver
 ```
 
-### Datos demo y pruebas
+El archivo `db.sqlite3` no se sube al repositorio, asi que cada persona puede regenerarlo localmente sin afectar al equipo.
 
-- `python manage.py bootstrap_demo` crea los usuarios base del sistema.
-- Al abrir la aplicacion, si la base esta vacia de casos academicos demo, el proyecto los carga automaticamente en las tablas reales.
-- Si se desea refrescar manualmente esos datos, se puede ejecutar `python manage.py seed_academic_demo`.
-
-Para correr las pruebas:
-
-```powershell
-cd .\django-VictorTeam\
-.\.venv\Scripts\Activate.ps1
-python manage.py test tasks
-```
-
-## Acceso rapido a la aplicacion
+## Acceso rapido
 
 ### Rutas principales
 
@@ -108,66 +60,105 @@ Usuarios creados por `python manage.py bootstrap_demo`:
 - Profesor: `profesor_demo / Demo12345*`
 - Administrador: `admin_demo / Demo12345*`
 
-Usuarios creados automaticamente por la carga demo academica:
+Usuarios creados por la carga demo academica:
 
 - Estudiante con metricas: `estudiante_demo / Demo12345*`
 - Profesor academico 1: `profesor.demo / Demo12345*`
 - Profesor academico 2: `profesora.demo / Demo12345*`
 
-## Estado actual de la aplicacion
+## Como probar la aplicacion
 
-### 1. Control de acceso por rol
+Una vez levantes el servidor, abre `http://127.0.0.1:8000/`. La aplicacion carga automaticamente los casos y metricas demo en la primera navegacion si la base local esta vacia.
+
+### Flujo sugerido para profesor con casos cargados
+
+1. Entra a la pantalla inicial.
+2. Selecciona el rol `Profesor`.
+3. Inicia sesion con `profesor.demo / Demo12345*`.
+4. Desde el menu del profesor, entra al panel academico en `http://127.0.0.1:8000/professor/dashboard/`.
+5. Alli deberias ver varios casos cargados, incluyendo `CJ-2026-184` y `FAM-308`.
+6. Abre `CJ-2026-184` para revisar el historial academico y las notas por categoria.
+
+### Flujo sugerido para estudiante con metricas cargadas
+
+1. Vuelve a la pantalla inicial.
+2. Selecciona el rol `Estudiante`.
+3. Inicia sesion con `estudiante_demo / Demo12345*`.
+4. Entra a `http://127.0.0.1:8000/students/metrics/`.
+5. Alli deberias ver cargadas las metricas academicas asociadas al caso `CJ-2026-184`.
+
+### Flujo sugerido para revisar el admin
+
+1. Selecciona el rol `Administrador`.
+2. Inicia sesion con `admin_demo / Demo12345*`.
+3. Entra a `http://127.0.0.1:8000/admin/`.
+4. Desde alli puedes revisar usuarios, estudiantes, casos, historial y metricas.
+
+## Base de datos
+
+El proyecto esta preparado para trabajar principalmente con PostgreSQL y puede conectarse tanto a una base local como a una base remota compartida mediante `DATABASE_URL` o variables `DB_*`.
+
+- PostgreSQL es la opcion recomendada para desarrollo y despliegue.
+- SQLite queda como respaldo local para pruebas rapidas o cuando no se tenga PostgreSQL disponible.
+- La aplicacion puede cargar automaticamente datos demo academicos si la base no los tiene aun.
+
+Si el equipo esta usando una base remota compartida, la primera conexion puede tardar un poco mas de lo normal. Esto puede pasar porque la base necesita responder por red y, en servicios gratuitos o compartidos, a veces requiere unos segundos adicionales para activarse.
+
+## Funcionalidades implementadas hasta el momento
+
+### 1. Control de acceso por roles
 
 - Seleccion de perfil para estudiante, profesor o administrador.
-- Inicio de sesion validando existencia del usuario, contrasena y coherencia con el rol seleccionado.
-- Redireccion al menu principal correspondiente al perfil autenticado.
+- Inicio de sesion con validacion de usuario, contrasena y rol.
+- Redireccion automatica al menu correspondiente segun el perfil autenticado.
 
 ### 2. Menus principales
 
-- Menu del estudiante con notificaciones y accesos a sus servicios.
-- Menu del profesor con accesos al registro de estudiantes y al panel academico.
-- Navegacion lateral mediante menu hamburguesa y atajos de regreso en vistas clave.
+- Menu del estudiante con notificaciones y accesos a servicios.
+- Menu del profesor con accesos a registro y panel academico.
+- Navegacion lateral mediante menu hamburguesa.
+- Atajos de regreso en pantallas clave para mejorar la usabilidad.
 
 ### 3. Registro de estudiantes
 
 - Formulario con nombres, apellidos, correo, telefono, EPS y documento en PDF.
-- Validacion real del archivo cargado.
+- Validacion del archivo cargado.
 - Almacenamiento del documento en `media/student_documents/`.
-- Vista de confirmacion con el resumen del registro.
+- Vista de confirmacion con el resumen del estudiante registrado.
 
 ### 4. Panel academico del profesor
 
-- Vista `Casos en seguimiento` con casos activos del profesor autenticado.
+- Visualizacion de casos activos en seguimiento.
 - Busqueda por estudiante, codigo o asunto.
 - Filtros por estado y prioridad.
-- Navegacion directa desde cada caso hacia el detalle academico.
+- Navegacion directa desde cada caso hacia su detalle academico.
 
 ### 5. Historial academico por caso
 
-- Vista de detalle del caso juridico con estudiante, profesor, fecha limite y area juridica.
+- Vista de detalle del caso con estudiante, profesor, area juridica y fecha limite.
 - Trazabilidad cronologica de eventos academicos.
 - Creacion y edicion de eventos de seguimiento.
 - Visualizacion y actualizacion de notas por categoria.
 
 ### 6. Metricas academicas del estudiante
 
-- Vista propia del estudiante para consultar su rendimiento academico.
-- Indicadores de casos asignados, casos cerrados, avance, tiempo promedio y rendimiento promedio.
-- Filtros por rango de fechas y sala juridica.
-- Restriccion de acceso para impedir consultas sobre metricas de otro estudiante.
+- Vista propia del estudiante para consultar sus metricas.
+- Indicadores de casos asignados, cerrados, avance, tiempo promedio y rendimiento promedio.
+- Filtros por fechas y sala juridica.
+- Restriccion de acceso a metricas ajenas.
 
-### 7. Administracion y datos de apoyo
+### 7. Administracion y datos demo
 
 - Panel de administracion de Django para usuarios, estudiantes, roles, casos, historial y metricas.
-- Carga automatica de datos demo para facilitar pruebas y demostraciones.
-- Documentacion organizada por sprint dentro de la carpeta [`docs/`](./docs/).
+- Carga de usuarios demo y datos academicos demo.
+- Documentacion organizada por sprint en la carpeta [`docs/`](./docs/).
 
 ## Base tecnica actual
 
 - Framework principal: Django
 - Base de datos recomendada: PostgreSQL
 - Respaldo local opcional: SQLite
-- Dependencia de PostgreSQL: `psycopg[binary]`
+- Driver PostgreSQL: `psycopg[binary]`
 - Aplicacion principal: `tasks`
 
 ### Modelos principales
@@ -195,6 +186,6 @@ Usuarios creados automaticamente por la carga demo academica:
 
 Toda la documentacion del proyecto se centraliza en [`docs/`](./docs/).
 
-- Indice general de entregables: [`docs/README.md`](./docs/README.md)
+- Indice general: [`docs/README.md`](./docs/README.md)
 - Sprint 0: [artefactos](./docs/sprint_0/)
 - Sprint 1: [artefactos](./docs/sprint_1/)

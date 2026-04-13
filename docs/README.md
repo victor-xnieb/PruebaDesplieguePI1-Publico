@@ -88,11 +88,8 @@ Carpeta base: [sprint_1/](./sprint_1/)
 ### Aprendizaje autonomo
 
 - Carpeta: [sprint_1/aprendizaje_autonomo/](./sprint_1/aprendizaje_autonomo/)
+- [aprendizaje_autonomo_jhon_escudero_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_jhon_escudero_sprint_1.xlsx)
+- [aprendizaje_autonomo_juan_david_gomez_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_juan_david_gomez_sprint_1.xlsx)
 - [aprendizaje_autonomo_victor_manuel_cardona_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_victor_manuel_cardona_sprint_1.xlsx)
 - [aprendizaje_autonomo_juan_fernando_jaramillo_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_juan_fernando_jaramillo_sprint_1.xlsx)
-
-<!-- Descomentar cuando se suban los archivos restantes de aprendizaje autonomo del Sprint 1.
 - [aprendizaje_autonomo_juan_pablo_pino_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_juan_pablo_pino_sprint_1.xlsx)
-- [aprendizaje_autonomo_juan_david_gomez_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_juan_david_gomez_sprint_1.xlsx)
-- [aprendizaje_autonomo_jhon_escudero_sprint_1.xlsx](./sprint_1/aprendizaje_autonomo/aprendizaje_autonomo_jhon_escudero_sprint_1.xlsx)
--->
