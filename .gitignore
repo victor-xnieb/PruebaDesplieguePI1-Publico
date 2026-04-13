@@ -133,6 +133,9 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+.postgres-data/
+postgres.log
 .venv
 env/
 venv/

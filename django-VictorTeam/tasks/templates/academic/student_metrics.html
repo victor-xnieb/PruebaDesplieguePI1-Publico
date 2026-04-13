@@ -1,0 +1,154 @@
+{% load tasks_extras %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ dashboard_title }} | Gestion academica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:student_academic_metrics' %}">Metricas academicas</a>
+            <a href="#">Mis casos</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:student_dashboard' %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Gestion academica del estudiante</p>
+                    <h1 class="case-header__dashboard-title">{{ dashboard_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        {% if permission_error %}
+            <section class="panel">
+                <p class="permission-state">{{ permission_error }}</p>
+            </section>
+        {% else %}
+            <section class="panel panel--dashboard">
+                <div class="panel__header">
+                    <h2 class="panel__title">{{ student.name }}</h2>
+                    <span class="panel__subtitle">{{ student.program }} | Codigo {{ student.code }}</span>
+                </div>
+
+                <form method="get" class="student-metrics-filters">
+                    <label class="student-metrics-filters__field">
+                        <span>Desde</span>
+                        <input type="date" name="start_date" value="{{ start_date }}">
+                    </label>
+                    <label class="student-metrics-filters__field">
+                        <span>Hasta</span>
+                        <input type="date" name="end_date" value="{{ end_date }}">
+                    </label>
+                    <label class="student-metrics-filters__field">
+                        <span>Sala juridica</span>
+                        <select name="legal_area">
+                            <option value="">Todas</option>
+                            {% for legal_area in legal_area_choices %}
+                                <option value="{{ legal_area }}" {% if selected_legal_area == legal_area %}selected{% endif %}>{{ legal_area }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <div class="student-metrics-filters__actions">
+                        <button type="submit" class="button">Aplicar filtros</button>
+                        <a href="{% url 'tasks:student_academic_metrics' %}" class="button button--secondary">Limpiar</a>
+                    </div>
+                </form>
+
+                {% if has_records %}
+                    <div class="student-metrics-grid">
+                        <article class="student-metric-card">
+                            <span class="student-metric-card__label">Casos asignados</span>
+                            <strong class="student-metric-card__value">{{ assigned_cases_count }}</strong>
+                        </article>
+                        <article class="student-metric-card">
+                            <span class="student-metric-card__label">Casos cerrados</span>
+                            <strong class="student-metric-card__value">{{ closed_cases_count }}</strong>
+                        </article>
+                        <article class="student-metric-card">
+                            <span class="student-metric-card__label">Avance</span>
+                            <strong class="student-metric-card__value">{{ progress_percentage }}%</strong>
+                        </article>
+                        <article class="student-metric-card">
+                            <span class="student-metric-card__label">Tiempo promedio de atencion</span>
+                            <strong class="student-metric-card__value student-metric-card__value--text">{{ average_attention_display }}</strong>
+                        </article>
+                        <article class="student-metric-card">
+                            <span class="student-metric-card__label">Rendimiento promedio</span>
+                            <strong class="student-metric-card__value">{{ average_score_display }}</strong>
+                        </article>
+                    </div>
+
+                    <div class="student-case-list">
+                        <div class="panel__header">
+                            <h2 class="panel__title">Casos considerados</h2>
+                            <span class="panel__subtitle">Resultados segun los filtros aplicados</span>
+                        </div>
+                        {% for academic_case in cases %}
+                            <article class="student-case-row">
+                                <div>
+                                    <p class="student-case-row__code">{{ academic_case.code }}</p>
+                                    <h3 class="student-case-row__title">{{ academic_case.title }}</h3>
+                                    <p class="student-case-row__meta">{{ academic_case.legal_area }} | Asignado {{ academic_case.created_at|date:"d/m/Y" }}</p>
+                                </div>
+                                <span class="chip {{ academic_case.status|status_class }}">{{ academic_case.get_status_display }}</span>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state empty-state--prominent">No existen registros disponibles para los filtros seleccionados.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

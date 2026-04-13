@@ -10,10 +10,28 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv():
+    env_file = BASE_DIR / '.env'
+    if not env_file.exists():
+        return
+
+    for raw_line in env_file.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip().lstrip('\ufeff')
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_dotenv()
 
 
 # Quick-start development settings - unsuitable for production
@@ -37,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'tasks',
 ]
 
 MIDDLEWARE = [
@@ -72,11 +91,68 @@ WSGI_APPLICATION = 'victorTeam_app.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
+
+def _build_postgresql_config():
+    config = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME', 'victorteam'),
+        'USER': os.getenv('DB_USER', 'postgres'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'postgres'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
+    }
+    sslmode = os.getenv('DB_SSLMODE', '').strip()
+    if sslmode:
+        config['OPTIONS'] = {'sslmode': sslmode}
+    return config
+
+
+def _build_database_from_url(database_url):
+    parsed_url = urlparse(database_url)
+    scheme = parsed_url.scheme.lower()
+
+    if scheme in {'postgres', 'postgresql'}:
+        config = {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_url.path.lstrip('/')),
+            'USER': unquote(parsed_url.username or ''),
+            'PASSWORD': unquote(parsed_url.password or ''),
+            'HOST': parsed_url.hostname or 'localhost',
+            'PORT': str(parsed_url.port or '5432'),
+        }
+        sslmode = parse_qs(parsed_url.query).get('sslmode', [''])
+        if sslmode[0]:
+            config['OPTIONS'] = {'sslmode': sslmode[0]}
+        return config
+
+    if scheme in {'sqlite', 'sqlite3'}:
+        sqlite_path = unquote(parsed_url.path.lstrip('/')) or 'db.sqlite3'
+        return {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / sqlite_path,
+        }
+
+    raise ValueError(f'Unsupported database scheme: {scheme}')
+
+
+def _build_database_config():
+    database_url = os.getenv('DATABASE_URL', '').strip()
+    db_engine = os.getenv('DB_ENGINE', '').strip().lower()
+
+    if database_url:
+        return _build_database_from_url(database_url)
+
+    if db_engine in {'postgres', 'postgresql'}:
+        return _build_postgresql_config()
+
+    return {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
+
+
+DATABASES = {
+    'default': _build_database_config(),
 }
 
 
@@ -115,6 +191,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

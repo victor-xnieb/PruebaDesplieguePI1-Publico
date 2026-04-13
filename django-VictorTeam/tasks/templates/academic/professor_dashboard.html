@@ -1,0 +1,140 @@
+{% load tasks_extras %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ dashboard_title }} | Panel academico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">Profesor</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+            <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:teacher_dashboard' %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Panel academico del profesor</p>
+                    <h1 class="case-header__dashboard-title">{{ dashboard_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <section class="panel panel--dashboard">
+            <form method="get" class="dashboard-search">
+                <label class="dashboard-search__field">
+                    <span class="sr-only">Buscar por estudiante, codigo o asunto</span>
+                    <input
+                        type="search"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Buscar por estudiante, codigo o asunto..."
+                    >
+                </label>
+                <button type="submit" class="button">Buscar</button>
+
+                <label class="dashboard-search__select">
+                    <span>Estado</span>
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="">Todos</option>
+                        {% for status_value, status_label in status_choices %}
+                            <option value="{{ status_value }}" {% if selected_status == status_value %}selected{% endif %}>{{ status_label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="dashboard-search__select">
+                    <span>Prioridad</span>
+                    <select name="priority" onchange="this.form.submit()">
+                        <option value="">Todas</option>
+                        {% for priority_value, priority_label in priority_choices %}
+                            <option value="{{ priority_value }}" {% if selected_priority == priority_value %}selected{% endif %}>{{ priority_label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </form>
+
+            <div class="dashboard-filters">
+                <a href="{% url 'tasks:professor_dashboard' %}" class="dashboard-filter {% if not selected_status and not selected_priority %}dashboard-filter--active{% endif %}">Todos</a>
+                <a href="?{% if search %}search={{ search }}&{% endif %}status=in_progress" class="dashboard-filter {% if selected_status == 'in_progress' %}dashboard-filter--active{% endif %}">En proceso</a>
+                <a href="?{% if search %}search={{ search }}&{% endif %}status=pending" class="dashboard-filter {% if selected_status == 'pending' %}dashboard-filter--active{% endif %}">Pendiente</a>
+                <a href="?{% if search %}search={{ search }}&{% endif %}priority=high" class="dashboard-filter {% if selected_priority == 'high' %}dashboard-filter--active{% endif %}">Prioridad alta</a>
+                <a href="?{% if search %}search={{ search }}&{% endif %}priority=medium" class="dashboard-filter {% if selected_priority == 'medium' %}dashboard-filter--active{% endif %}">Prioridad media</a>
+                <a href="?{% if search %}search={{ search }}&{% endif %}priority=low" class="dashboard-filter {% if selected_priority == 'low' %}dashboard-filter--active{% endif %}">Prioridad baja</a>
+            </div>
+
+            <div class="dashboard-cases">
+                {% for academic_case in cases %}
+                    <a href="{% url 'tasks:case_detail' academic_case.code %}" class="case-card">
+                        <div class="case-card__accent {{ academic_case.priority|priority_class }}"></div>
+                        <div class="case-card__content">
+                            <div class="case-card__main">
+                                <p class="case-card__code">{{ academic_case.code }}</p>
+                                <p class="case-card__area">{{ academic_case.legal_area }}</p>
+                                <h2 class="case-card__title">{{ academic_case.title }}</h2>
+                                <p class="case-card__student">{{ academic_case.student.name }}</p>
+                            </div>
+                            <div class="case-card__meta">
+                                <div class="case-card__chips">
+                                    <span class="chip {{ academic_case.priority|priority_class }}">{{ academic_case.get_priority_display }}</span>
+                                    <span class="chip {{ academic_case.status|status_class }}">{{ academic_case.get_status_display }}</span>
+                                </div>
+                                <p class="case-card__due-date">Fecha limite: {{ academic_case.due_date|date:"d/m/Y" }}</p>
+                            </div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="empty-state">No hay casos activos que coincidan con los filtros seleccionados.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>
