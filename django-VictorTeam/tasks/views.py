@@ -219,3 +219,44 @@ def teacher_dashboard(request):
         'services': services,
         'role_name': 'Profesor',
     })
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+from tasks.models import UserRole
+from tasks.services.student_case_panel_service import get_student_case_panel_context
+
+
+@login_required(login_url="tasks:role_selection")
+def student_case_panel(request):
+    """
+    Vista del panel académico del estudiante.
+
+    Consulta y lista únicamente los casos activos asignados
+    al estudiante autenticado. Devuelve 403 si el usuario no
+    tiene rol de estudiante o no tiene perfil de Student vinculado.
+    """
+    role_profile = getattr(request.user, "role_profile", None)
+    student_profile = getattr(request.user, "student_profile", None)
+
+    if (
+        role_profile is None
+        or role_profile.role != UserRole.STUDENT
+        or student_profile is None
+    ):
+        return render(
+            request,
+            "academic/student_case_panel.html",
+            {
+                "dashboard_title": "Mis casos",
+                "permission_error": (
+                    "No tienes permisos suficientes para acceder a este panel."
+                ),
+                "role_name": "Estudiante",
+            },
+            status=403,
+        )
+
+    context = get_student_case_panel_context(student_profile)
+    context["role_name"] = "Estudiante"
+    return render(request, "academic/student_case_panel.html", context)
