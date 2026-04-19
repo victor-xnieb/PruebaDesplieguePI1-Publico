@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/user_profile.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{% if is_denied %}Consulta{% else %}Administrador{% endif %}</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:role_selection' %}">Inicio</a>
+            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:register_student' %}">Registro de estudiante</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:teacher_dashboard' %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Gestion de usuarios</p>
+                    <h1 class="case-header__dashboard-title">{{ page_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout user-profile-layout">
+        <section class="panel user-profile-panel">
+            <div class="panel__header user-profile-header">
+                <div>
+                    <h2 class="panel__title">Detalle del usuario</h2>
+                    <span class="panel__subtitle">Vista base para la HU_12 con datos mock y estados visuales preparados para futura integracion.</span>
+                </div>
+                <div class="user-profile-header__actions">
+                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}">Estado base</a>
+                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=success">Estado exitoso</a>
+                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=invalid">Estado con errores</a>
+                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=denied">Acceso denegado</a>
+                </div>
+            </div>
+
+            <div class="user-context-grid">
+                <article class="meta-card">
+                    <span class="meta-card__label">ID usuario</span>
+                    <span class="meta-card__value">USR-{{ user_context.id }}</span>
+                </article>
+                <article class="meta-card">
+                    <span class="meta-card__label">Nombre</span>
+                    <span class="meta-card__value">{{ user_context.full_name }}</span>
+                </article>
+                <article class="meta-card">
+                    <span class="meta-card__label">Rol</span>
+                    <span class="meta-card__value">{{ user_context.role }}</span>
+                </article>
+                <article class="meta-card">
+                    <span class="meta-card__label">Estado</span>
+                    <span class="meta-card__value">{{ user_context.status }}</span>
+                </article>
+                <article class="meta-card">
+                    <span class="meta-card__label">Documento</span>
+                    <span class="meta-card__value">{{ user_context.document }}</span>
+                </article>
+                <article class="meta-card">
+                    <span class="meta-card__label">Usuario</span>
+                    <span class="meta-card__value">{{ user_context.username }}</span>
+                </article>
+            </div>
+
+            {% if success_message %}
+                <div class="state-banner state-banner--success">
+                    <strong>Actualizacion completada.</strong>
+                    <span>{{ success_message }}</span>
+                </div>
+            {% endif %}
+
+            {% if is_denied %}
+                <div class="state-banner state-banner--denied">
+                    <strong>Acceso denegado.</strong>
+                    <span>No tienes permisos suficientes para editar los datos personales de este usuario.</span>
+                </div>
+
+                <section class="user-summary-grid">
+                    <article class="summary-card">
+                        <span class="summary-card__label">Correo electronico</span>
+                        <span class="summary-card__value">{{ form_data.email }}</span>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-card__label">Telefono</span>
+                        <span class="summary-card__value">{{ form_data.phone_number }}</span>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-card__label">Direccion</span>
+                        <span class="summary-card__value">{{ form_data.address }}</span>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-card__label">Ciudad</span>
+                        <span class="summary-card__value">{{ form_data.city }}</span>
+                    </article>
+                </section>
+            {% else %}
+                <div class="user-profile-note">
+                    <p>{{ allowed_roles_note }}</p>
+                    <p>Los campos marcados con <strong>*</strong> son obligatorios. Documento, rol e identificador se muestran solo como referencia y no son editables.</p>
+                </div>
+
+                <form class="user-form" method="post">
+                    {% csrf_token %}
+                    <div class="user-form__grid">
+                        <div class="form-field">
+                            <label for="first_name">Nombres*</label>
+                            <input id="first_name" name="first_name" type="text" value="{{ form_data.first_name }}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="last_name">Apellidos*</label>
+                            <input id="last_name" name="last_name" type="text" value="{{ form_data.last_name }}">
+                        </div>
+
+                        <div class="form-field {% if errors.email %}form-field--error{% endif %}">
+                            <label for="email">Correo electronico*</label>
+                            <input id="email" name="email" type="email" value="{{ form_data.email }}">
+                            {% if errors.email %}
+                                <span class="field-error">{{ errors.email }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-field {% if errors.phone_number %}form-field--error{% endif %}">
+                            <label for="phone_number">Telefono*</label>
+                            <input id="phone_number" name="phone_number" type="text" value="{{ form_data.phone_number }}">
+                            {% if errors.phone_number %}
+                                <span class="field-error">{{ errors.phone_number }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-field user-form__field--wide {% if errors.address %}form-field--error{% endif %}">
+                            <label for="address">Direccion*</label>
+                            <input id="address" name="address" type="text" value="{{ form_data.address }}">
+                            {% if errors.address %}
+                                <span class="field-error">{{ errors.address }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-field">
+                            <label for="city">Ciudad*</label>
+                            <input id="city" name="city" type="text" value="{{ form_data.city }}">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="eps">EPS</label>
+                            <input id="eps" name="eps" type="text" value="{{ form_data.eps }}">
+                        </div>
+
+                        <div class="form-field user-form__field--wide">
+                            <label for="emergency_contact">Contacto de emergencia</label>
+                            <input id="emergency_contact" name="emergency_contact" type="text" value="{{ form_data.emergency_contact }}">
+                        </div>
+
+                        <div class="form-field form-field--readonly">
+                            <label for="document_ref">Documento</label>
+                            <input id="document_ref" type="text" value="{{ user_context.document }}" readonly>
+                        </div>
+
+                        <div class="form-field form-field--readonly">
+                            <label for="role_ref">Rol asignado</label>
+                            <input id="role_ref" type="text" value="{{ user_context.role }}" readonly>
+                        </div>
+                    </div>
+
+                    {% if errors %}
+                        <div class="state-banner state-banner--error">
+                            <strong>No fue posible actualizar los datos.</strong>
+                            <span>Corrige los campos resaltados antes de volver a intentar.</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="button-row user-form__actions">
+                        <button class="button" type="button">Guardar cambios</button>
+                        <a class="button button--secondary" href="{% url 'tasks:teacher_dashboard' %}">Cancelar</a>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

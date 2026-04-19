@@ -219,3 +219,60 @@ def teacher_dashboard(request):
         'services': services,
         'role_name': 'Profesor',
     })
+
+
+def personal_data_update_view(request, user_id):
+    state = request.GET.get("state", "default")
+    user_context = {
+        "id": user_id,
+        "username": "maria.lopez",
+        "full_name": "Maria Fernanda Lopez",
+        "role": "Estudiante",
+        "document": "CC 1143890021",
+        "status": "Activo",
+        "created_at": "18/02/2026",
+    }
+    form_data = {
+        "first_name": "Maria Fernanda",
+        "last_name": "Lopez Riascos",
+        "email": "maria.lopez@icesi.edu.co",
+        "phone_number": "3004567812",
+        "address": "Calle 10 # 27-45, Cali",
+        "city": "Cali",
+        "eps": "Sura",
+        "emergency_contact": "Ana Lopez - 3115552211",
+    }
+    errors = {}
+    success_message = ""
+    is_denied = state == "denied"
+
+    if state == "invalid":
+        form_data.update(
+            {
+                "email": "maria.lopez@",
+                "phone_number": "30A45",
+                "address": "",
+            }
+        )
+        errors = {
+            "email": "Ingresa un correo electronico valido.",
+            "phone_number": "Ingresa un numero de telefono valido de solo digitos.",
+            "address": "La direccion es obligatoria para actualizar los datos.",
+        }
+    elif state == "success":
+        success_message = "Los datos personales del usuario fueron actualizados correctamente."
+
+    return render(
+        request,
+        "user_personal_data_update.html",
+        {
+            "page_title": "Actualizacion de datos personales",
+            "state": state,
+            "is_denied": is_denied,
+            "success_message": success_message,
+            "errors": errors,
+            "user_context": user_context,
+            "form_data": form_data,
+            "allowed_roles_note": "Puedes editar unicamente la informacion de contacto y ubicacion del usuario.",
+        },
+    )
