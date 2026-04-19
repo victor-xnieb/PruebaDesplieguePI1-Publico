@@ -131,3 +131,21 @@ def case_metric_update(request, case_code, metric_id):
         )
 
     return redirect("tasks:case_detail", case_code=case_code)
+
+@login_required
+def case_reassignment(request, case_code):
+    """
+    Vista de reasignacion de caso.
+    Retorna datos mock para revisar el diseno.
+    La logica real (validacion, persistencia, historial) se conecta en el siguiente commit.
+    """
+    context = {
+        "case_code": case_code,
+        "case_title": "Division de bienes de sociedad conyugal",
+        "current_student": "Andres Zeng",
+        "professor_name": "Diego Cortes",
+        "due_date": "04/05/2026",
+        "legal_area": "Civil",
+        "permission_error": None,
+    }
+    return render(request, "academic/case_reassignment.html", context)

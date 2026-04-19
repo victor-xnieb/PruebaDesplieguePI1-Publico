@@ -24,6 +24,11 @@ urlpatterns = [
         name="student_academic_metrics",
     ),
     path(
+        "cases/<str:case_code>/reassign/",
+        views_academic.case_reassignment,
+        name="case_reassignment",
+    ),
+    path(
         "students/<int:student_id>/metrics/",
         views_academic.student_academic_metrics,
         name="student_academic_metrics_detail",
@@ -44,4 +49,5 @@ urlpatterns = [
         views_academic.case_metric_update,
         name="case_metric_update",
     ),
+
 ]

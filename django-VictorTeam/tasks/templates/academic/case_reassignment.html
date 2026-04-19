@@ -1,0 +1,588 @@
+{% load tasks_extras %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reasignacion de caso | {{ case_code }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <style>
+        /* ── Estilos especificos de la pantalla de reasignacion ── */
+
+        .reassign-layout {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 32px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Formulario de reasignacion */
+        .reassign-form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .student-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .student-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 18px;
+            border: 2px solid var(--color-border);
+            background: var(--color-surface);
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .student-option:hover:not(.student-option--disabled) {
+            border-color: var(--color-brand);
+        }
+
+        .student-option--selected {
+            border-color: var(--color-brand);
+            background: #f0f0fd;
+        }
+
+        .student-option--disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8f9fc;
+        }
+
+        .student-option input[type="radio"] {
+            accent-color: var(--color-brand);
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .student-option__info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-option__name {
+            margin: 0 0 3px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .student-option__meta {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-muted);
+        }
+
+        .student-option__badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .badge--available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge--overloaded {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge--unavailable {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Nota contextual */
+        .reassign-note {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-muted);
+            line-height: 1.55;
+            margin: 0;
+            padding: 14px 16px;
+            border: 1px solid var(--color-border);
+            background: #f8f9fc;
+        }
+
+        /* Alertas de estado */
+        .alert {
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.45;
+            border: 1px solid transparent;
+            display: none;
+        }
+
+        .alert--visible {
+            display: block;
+        }
+
+        .alert--success {
+            background: #d1fae5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        .alert--error {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .alert--validation {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        /* Historial de reasignaciones */
+        .reassign-history {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .history-entry {
+            padding: 18px 0;
+            border-top: 1px solid var(--color-border);
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        .history-entry:first-child {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        .history-entry__date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text);
+            padding-top: 2px;
+        }
+
+        .history-entry__type {
+            display: inline-block;
+            margin-bottom: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--color-brand);
+        }
+
+        .history-entry__desc {
+            margin: 0 0 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text);
+            line-height: 1.45;
+        }
+
+        .history-entry__reason {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-muted);
+            font-style: italic;
+        }
+
+        /* Estado vacio de historial */
+        .history-empty {
+            padding: 28px 0;
+            text-align: center;
+            color: var(--color-muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Estado de permisos */
+        .permission-box {
+            grid-column: 1 / -1;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            padding: 52px 24px;
+            text-align: center;
+        }
+
+        .permission-box__icon {
+            display: block;
+            margin: 0 auto 16px;
+            width: 44px;
+            height: 44px;
+            stroke: #c8ccd6;
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .permission-box__title {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .permission-box__desc {
+            margin: 0 auto;
+            max-width: 360px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 980px) {
+            .reassign-layout {
+                grid-template-columns: 1fr;
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .reassign-layout {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .history-entry {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body class="academic-body">
+
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">Profesor</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+            <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button"
+            aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button"
+                        aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}"
+                     alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:case_detail' case_code %}"
+               onclick="return navigateBack(event);">Volver al detalle del caso</a>
+            <div class="case-header__top">
+                <div>
+                    <p class="case-header__eyebrow">Reasignacion de caso</p>
+                    <h1 class="case-header__code">{{ case_code }}</h1>
+                </div>
+                <div class="case-header__chips">
+                    <span class="chip chip--status-in-progress">En proceso</span>
+                    <span class="chip chip--priority-high">Prioridad alta</span>
+                </div>
+            </div>
+            <h2 class="case-header__title">{{ case_title }}</h2>
+            <div class="case-header__meta">
+                <div class="meta-card">
+                    <span class="meta-card__label">Estudiante actual</span>
+                    <span class="meta-card__value">{{ current_student }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Profesor responsable</span>
+                    <span class="meta-card__value">{{ professor_name }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Fecha limite</span>
+                    <span class="meta-card__value">{{ due_date }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Area juridica</span>
+                    <span class="meta-card__value">{{ legal_area }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="reassign-layout">
+
+        {% if permission_error %}
+
+            <div class="permission-box" role="alert">
+                <svg class="permission-box__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <p class="permission-box__title">Acceso restringido</p>
+                <p class="permission-box__desc">{{ permission_error }}</p>
+            </div>
+
+        {% else %}
+
+            <!-- Columna izquierda: formulario de reasignacion -->
+            <section class="panel reassign-form-section">
+                <div class="panel__header">
+                    <h2 class="panel__title">Seleccionar nuevo estudiante</h2>
+                    <span class="panel__subtitle">Solo se muestran estudiantes activos del consultorio.</span>
+                </div>
+
+                <!-- Alerta de exito -->
+                <div class="alert alert--success" id="alert-success" role="status">
+                    El caso fue reasignado correctamente. El cambio quedo registrado en el historial academico.
+                </div>
+
+                <!-- Alerta de error -->
+                <div class="alert alert--error" id="alert-error" role="alert">
+                    No es posible reasignar el caso a este estudiante. Verifica su disponibilidad e intentalo de nuevo.
+                </div>
+
+                <!-- Alerta de validacion -->
+                <div class="alert alert--validation" id="alert-validation" role="alert">
+                    Debes ingresar el motivo de la reasignacion antes de confirmar.
+                </div>
+
+                <div class="student-selector" role="radiogroup" aria-label="Estudiantes disponibles">
+                    <!-- Estudiante disponible -->
+                    <label class="student-option" id="option-maria">
+                        <input type="radio" name="student" value="maria-perez"
+                               onchange="selectStudent('option-maria')">
+                        <div class="student-option__info">
+                            <p class="student-option__name">Maria Perez</p>
+                            <p class="student-option__meta">Derecho &mdash; 3 casos activos</p>
+                        </div>
+                        <span class="student-option__badge badge--available">Disponible</span>
+                    </label>
+
+                    <!-- Estudiante con carga alta -->
+                    <label class="student-option" id="option-carlos">
+                        <input type="radio" name="student" value="carlos-rojas"
+                               onchange="selectStudent('option-carlos')">
+                        <div class="student-option__info">
+                            <p class="student-option__name">Carlos Rojas</p>
+                            <p class="student-option__meta">Derecho &mdash; 7 casos activos</p>
+                        </div>
+                        <span class="student-option__badge badge--overloaded">Carga alta</span>
+                    </label>
+
+                    <!-- Estudiante no disponible -->
+                    <label class="student-option student-option--disabled" id="option-lucia">
+                        <input type="radio" name="student" value="lucia-gomez" disabled>
+                        <div class="student-option__info">
+                            <p class="student-option__name">Lucia Gomez</p>
+                            <p class="student-option__meta">Derecho &mdash; En periodo de retiro</p>
+                        </div>
+                        <span class="student-option__badge badge--unavailable">No disponible</span>
+                    </label>
+
+                    <!-- Estudiante disponible -->
+                    <label class="student-option" id="option-juan">
+                        <input type="radio" name="student" value="juan-torres"
+                               onchange="selectStudent('option-juan')">
+                        <div class="student-option__info">
+                            <p class="student-option__name">Juan Torres</p>
+                            <p class="student-option__meta">Derecho &mdash; 2 casos activos</p>
+                        </div>
+                        <span class="student-option__badge badge--available">Disponible</span>
+                    </label>
+                </div>
+
+                <div class="inline-form">
+                    <label class="inline-form__field">
+                        <span>Motivo de la reasignacion <span aria-hidden="true">*</span></span>
+                        <textarea
+                            id="reassign-reason"
+                            name="reason"
+                            rows="4"
+                            placeholder="Describe el motivo del ajuste academico (ej: sobrecarga del estudiante actual, error de asignacion, solicitud academica, etc.)"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <p class="reassign-note">
+                    Al confirmar, la reasignacion quedara registrada en el historial academico del caso con el motivo indicado y la fecha del cambio.
+                </p>
+
+                <div>
+                    <button type="button" class="button" onclick="handleReassign()">
+                        Confirmar reasignacion
+                    </button>
+                </div>
+            </section>
+
+            <!-- Columna derecha: historial de reasignaciones -->
+            <section class="panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">Historial de reasignaciones</h2>
+                    <span class="panel__subtitle">Cambios de asignacion registrados para este caso.</span>
+                </div>
+
+                <div class="reassign-history" id="reassign-history">
+                    <!-- Entrada mock existente -->
+                    <article class="history-entry">
+                        <div class="history-entry__date">02/03/2026</div>
+                        <div>
+                            <span class="history-entry__type">Reasignacion</span>
+                            <p class="history-entry__desc">
+                                Caso reasignado de <strong>Pedro Salcedo</strong> a <strong>Andres Zeng</strong>.
+                            </p>
+                            <p class="history-entry__reason">
+                                Motivo: Retiro academico del estudiante original en el periodo vigente.
+                            </p>
+                        </div>
+                    </article>
+
+                    <!-- Entrada mock de asignacion inicial -->
+                    <article class="history-entry">
+                        <div class="history-entry__date">15/01/2026</div>
+                        <div>
+                            <span class="history-entry__type">Asignacion inicial</span>
+                            <p class="history-entry__desc">
+                                Caso asignado a <strong>Pedro Salcedo</strong> al inicio del periodo.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <script>
+        function toggleAcademicSidebar() {
+            document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+            document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+        }
+
+        function navigateBack(event) {
+            if (document.referrer) {
+                try {
+                    const previousUrl = new URL(document.referrer);
+                    if (previousUrl.origin === window.location.origin) {
+                        event.preventDefault();
+                        window.history.back();
+                        return false;
+                    }
+                } catch (e) {}
+            }
+            return true;
+        }
+
+        function selectStudent(optionId) {
+            document.querySelectorAll(".student-option").forEach(el => {
+                el.classList.remove("student-option--selected");
+            });
+            document.getElementById(optionId).classList.add("student-option--selected");
+            hideAlerts();
+        }
+
+        function hideAlerts() {
+            ["alert-success", "alert-error", "alert-validation"].forEach(id => {
+                document.getElementById(id).classList.remove("alert--visible");
+            });
+        }
+
+        function showAlert(id) {
+            hideAlerts();
+            document.getElementById(id).classList.add("alert--visible");
+            document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function handleReassign() {
+            const selected = document.querySelector("input[name='student']:checked");
+            const reason = document.getElementById("reassign-reason").value.trim();
+
+            // Validacion: motivo obligatorio
+            if (!reason) {
+                showAlert("alert-validation");
+                document.getElementById("reassign-reason").focus();
+                return;
+            }
+
+            // Validacion: estudiante seleccionado
+            if (!selected) {
+                showAlert("alert-error");
+                return;
+            }
+
+            // Mock: simular reasignacion exitosa y agregar al historial
+            showAlert("alert-success");
+            appendHistoryEntry(selected, reason);
+
+            // Limpiar formulario
+            document.querySelector("input[name='student']:checked").checked = false;
+            document.querySelectorAll(".student-option").forEach(el => {
+                el.classList.remove("student-option--selected");
+            });
+            document.getElementById("reassign-reason").value = "";
+        }
+
+        function appendHistoryEntry(selected, reason) {
+            const now = new Date();
+            const date = now.toLocaleDateString("es-CO", {
+                day: "2-digit", month: "2-digit", year: "numeric"
+            });
+
+            const studentLabels = {
+                "maria-perez": "Maria Perez",
+                "carlos-rojas": "Carlos Rojas",
+                "juan-torres": "Juan Torres",
+            };
+
+            const studentName = studentLabels[selected.value] || selected.value;
+            const history = document.getElementById("reassign-history");
+
+            const entry = document.createElement("article");
+            entry.className = "history-entry";
+            entry.innerHTML = `
+                <div class="history-entry__date">${date}</div>
+                <div>
+                    <span class="history-entry__type">Reasignacion</span>
+                    <p class="history-entry__desc">
+                        Caso reasignado a <strong>${studentName}</strong>.
+                    </p>
+                    <p class="history-entry__reason">Motivo: ${reason}</p>
+                </div>
+            `;
+
+            history.insertBefore(entry, history.firstChild);
+        }
+    </script>
+</body>
+</html>
