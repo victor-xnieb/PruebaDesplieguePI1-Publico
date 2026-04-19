@@ -8,6 +8,7 @@ from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_history_service import get_case_detail_context
 from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
+from tasks.services.student_case_panel_service import get_student_case_panel_context
 
 
 @login_required
@@ -131,3 +132,31 @@ def case_metric_update(request, case_code, metric_id):
         )
 
     return redirect("tasks:case_detail", case_code=case_code)
+
+@login_required(login_url="tasks:role_selection")
+def student_case_panel(request):
+    role_profile = getattr(request.user, "role_profile", None)
+    student_profile = getattr(request.user, "student_profile", None)
+
+    if (
+        role_profile is None
+        or role_profile.role != UserRole.STUDENT
+        or student_profile is None
+    ):
+        return render(
+            request,
+            "academic/student_case_panel.html",
+            {
+                "dashboard_title": "Mis casos",
+                "permission_error": (
+                    "No tienes permisos suficientes para acceder a este panel."
+                ),
+                "role_name": "Estudiante",
+            },
+            status=403,
+        )
+
+    context = get_student_case_panel_context(student_profile)
+    context["role_name"] = "Estudiante"
+    return render(request, "academic/student_case_panel.html", context)
+

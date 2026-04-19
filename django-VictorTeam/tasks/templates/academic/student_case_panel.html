@@ -1,0 +1,325 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ dashboard_title }} | Panel académico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <style>
+        .panel-intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .panel-intro__text h2 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .panel-intro__text p {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-muted);
+        }
+
+        .panel-intro__count {
+            background: var(--color-brand);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 5px 14px;
+            white-space: nowrap;
+        }
+
+        .student-case-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid var(--color-border);
+            background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .student-case-card:hover {
+            border-color: var(--color-brand);
+            box-shadow: 0 4px 20px rgba(84, 84, 233, 0.09);
+        }
+
+        .student-case-card__inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: center;
+            padding: 20px 20px 20px 22px;
+        }
+
+        .student-case-card__code {
+            margin: 0 0 3px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-brand);
+        }
+
+        .student-case-card__title {
+            margin: 0 0 12px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--color-text);
+        }
+
+        .student-case-card__meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .student-case-card__date {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-muted);
+        }
+
+        .student-case-card__arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--color-border);
+            background: var(--color-background);
+            flex-shrink: 0;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .student-case-card:hover .student-case-card__arrow {
+            background: var(--color-brand);
+            border-color: var(--color-brand);
+        }
+
+        .student-case-card__arrow svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--color-brand);
+            fill: none;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.15s ease;
+        }
+
+        .student-case-card:hover .student-case-card__arrow svg {
+            stroke: #ffffff;
+        }
+
+        .student-case-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .state-box {
+            border: 1px solid var(--color-border);
+            background: #ffffff;
+            padding: 52px 24px;
+            text-align: center;
+        }
+
+        .state-box__icon {
+            display: block;
+            margin: 0 auto 18px;
+            width: 44px;
+            height: 44px;
+            stroke: #c8ccd6;
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .state-box__title {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .state-box__desc {
+            margin: 0 auto;
+            max-width: 380px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 640px) {
+            .student-case-card__inner {
+                grid-template-columns: 1fr;
+            }
+
+            .student-case-card__arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="academic-body">
+
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">Estudiante</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+            <a href="{% url 'tasks:student_case_panel' %}">Mis casos</a>
+            <a href="{% url 'tasks:student_academic_metrics' %}">Metricas academicas</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button"
+            aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button"
+                        aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}"
+                     alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:student_dashboard' %}"
+               onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Panel academico del estudiante</p>
+                    <h1 class="case-header__dashboard-title">{{ dashboard_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <section class="panel panel--dashboard">
+
+            {% if permission_error %}
+                <div class="state-box" role="alert">
+                    <svg class="state-box__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <p class="state-box__title">Acceso restringido</p>
+                    <p class="state-box__desc">{{ permission_error }}</p>
+                </div>
+
+            {% else %}
+
+                <div class="panel-intro">
+                    <div class="panel-intro__text">
+                        <h2>Casos asignados</h2>
+                        <p>Revisa el estado y seguimiento de cada caso que tienes a cargo.</p>
+                    </div>
+                    {% if cases %}
+                        <span class="panel-intro__count">
+                            {{ cases|length }} {% if cases|length == 1 %}caso{% else %}casos{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if cases %}
+                    <div class="student-case-list" role="list">
+                        {% for case in cases %}
+                            <a class="student-case-card"
+                               href="{% url 'tasks:case_detail' case.code %}"
+                               role="listitem"
+                               aria-label="Ver seguimiento del caso {{ case.code }}">
+                                <div class="student-case-card__inner">
+                                    <div>
+                                        <p class="student-case-card__code">{{ case.code }}</p>
+                                        <p class="student-case-card__title">{{ case.title }}</p>
+                                        <div class="student-case-card__meta">
+                                            <span class="chip chip--status-{{ case.status|slugify }}">
+                                                {{ case.get_status_display }}
+                                            </span>
+                                            <span class="chip">{{ case.legal_area }}</span>
+                                            <span class="student-case-card__date">
+                                                Vence: {{ case.due_date|date:"d/m/Y" }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="student-case-card__arrow" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24">
+                                            <polyline points="9 18 15 12 9 6"></polyline>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="state-box" role="status">
+                        <svg class="state-box__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <p class="state-box__title">Sin casos asignados</p>
+                        <p class="state-box__desc">
+                            No tienes casos registrados en este momento.
+                            Cuando se te asigne uno, aparecera aqui.
+                        </p>
+                    </div>
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+    </main>
+
+    <script>
+        function toggleAcademicSidebar() {
+            document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+            document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+        }
+
+        function navigateBack(event) {
+            if (document.referrer) {
+                try {
+                    const previousUrl = new URL(document.referrer);
+                    if (previousUrl.origin === window.location.origin) {
+                        event.preventDefault();
+                        window.history.back();
+                        return false;
+                    }
+                } catch (e) {}
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>
