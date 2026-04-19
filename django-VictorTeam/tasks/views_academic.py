@@ -62,10 +62,39 @@ def student_academic_metrics(request, student_id=None):
     return render(request, "academic/student_metrics.html", context)
 
 
-@login_required
+@login_required(login_url="tasks:role_selection")
 def case_detail(request, case_code):
+    role_profile = getattr(request.user, "role_profile", None)
+    student_profile = getattr(request.user, "student_profile", None)
+
+    if role_profile is not None and role_profile.role == UserRole.STUDENT:
+        if student_profile is None:
+            return _render_case_forbidden(request)
+
+        case_belongs_to_student = Case.objects.filter(
+            code=case_code,
+            student=student_profile,
+            is_active=True,
+        ).exists()
+
+        if not case_belongs_to_student:
+            return _render_case_forbidden(request)
+
     context = get_case_detail_context(case_code)
     return render(request, "academic/student_case_history.html", context)
+
+
+def _render_case_forbidden(request):
+    return render(
+        request,
+        "academic/student_case_history.html",
+        {
+            "permission_error": (
+                "No tienes permisos suficientes para acceder a este caso."
+            ),
+        },
+        status=403,
+    )
 
 
 @login_required
