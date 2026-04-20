@@ -28,6 +28,11 @@ urlpatterns = [
         views_academic.student_academic_metrics,
         name="student_academic_metrics_detail",
     ),
+    path(
+        "academic/alerts/",
+        views_academic.academic_alerts,
+        name="academic_alerts",
+    ),
     path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
     path(
         "cases/<str:case_code>/history/create/",

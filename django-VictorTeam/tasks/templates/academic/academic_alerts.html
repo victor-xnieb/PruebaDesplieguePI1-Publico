@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ dashboard_title }} | Gestion academica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{% url dashboard_url_name %}">Menu principal</a>
+            {% if role_name == "Profesor" %}
+                <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+                <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+            {% else %}
+                <a href="{% url 'tasks:student_academic_metrics' %}">Metricas academicas</a>
+                <a href="#">Mis casos</a>
+            {% endif %}
+            <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
+            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url dashboard_url_name %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Seguimiento academico de plazos</p>
+                    <h1 class="case-header__dashboard-title">{{ dashboard_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <section class="panel panel--dashboard">
+            <div class="panel__header">
+                <h2 class="panel__title">Alertas activas</h2>
+                <span class="panel__subtitle">Casos con fechas limite proximas o vencidas</span>
+            </div>
+
+            {% if alerts %}
+                <div class="alerts-list">
+                    {% for alert in alerts %}
+                        <article class="alert-card alert-card--{{ alert.attention_level }}">
+                            <div class="alert-card__content">
+                                <span class="alert-card__type">{{ alert.get_alert_type_display }}</span>
+                                <h2 class="alert-card__title">{{ alert.title }}</h2>
+                                <p class="alert-card__message">{{ alert.message }}</p>
+                                <p class="alert-card__meta">
+                                    {{ alert.case.student.name }} | {{ alert.case.legal_area }} | Fecha limite {{ alert.due_date_snapshot|date:"d/m/Y" }}
+                                </p>
+                            </div>
+                            <div class="alert-card__status">
+                                <span>{{ alert.get_attention_level_display }}</span>
+                                <strong>{{ alert.case.code }}</strong>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state empty-state--prominent">No existen alertas activas para tu usuario.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

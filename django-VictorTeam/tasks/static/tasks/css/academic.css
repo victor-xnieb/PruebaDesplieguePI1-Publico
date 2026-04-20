@@ -773,6 +773,94 @@ body.academic-body {
     padding: 22px;
 }
 
+.alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.alert-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 220px);
+    gap: 18px;
+    border: 1px solid var(--color-border);
+    border-left-width: 14px;
+    background: #ffffff;
+    border-radius: 0;
+    padding: 20px;
+}
+
+.alert-card--warning {
+    border-left-color: var(--color-status-pending);
+}
+
+.alert-card--critical {
+    border-left-color: var(--color-priority-high);
+}
+
+.alert-card__content {
+    min-width: 0;
+}
+
+.alert-card__type {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--color-brand);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.alert-card__title {
+    margin: 0 0 8px;
+    color: var(--color-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.alert-card__message {
+    margin: 0 0 12px;
+    color: #232a38;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.alert-card__meta {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.alert-card__status {
+    align-self: stretch;
+    border: 1px solid var(--color-border);
+    border-radius: 0;
+    background: #f8f9fc;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.alert-card__status span {
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.alert-card__status strong {
+    color: var(--color-text);
+    font-size: 20px;
+    font-weight: 800;
+}
+
 .metrics-list {
     display: flex;
     flex-direction: column;
@@ -915,6 +1003,10 @@ body.academic-body {
 
     .student-metrics-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .alert-card {
+        grid-template-columns: 1fr;
     }
 
     .dashboard-filters {

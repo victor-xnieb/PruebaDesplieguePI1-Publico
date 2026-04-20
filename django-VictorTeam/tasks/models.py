@@ -157,3 +157,44 @@ class CaseMetricScore(models.Model):
 
     def __str__(self):
         return f"{self.case.code} - {self.get_category_display()}"
+
+
+class AcademicAlert(models.Model):
+    class AlertType(models.TextChoices):
+        UPCOMING_DEADLINE = "upcoming_deadline", "Plazo proximo"
+        OVERDUE_DEADLINE = "overdue_deadline", "Plazo vencido"
+
+    class AttentionLevel(models.TextChoices):
+        WARNING = "warning", "Atencion"
+        CRITICAL = "critical", "Atencion alta"
+
+    case = models.ForeignKey(
+        Case,
+        on_delete=models.CASCADE,
+        related_name="academic_alerts",
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="academic_alerts",
+    )
+    alert_type = models.CharField(max_length=30, choices=AlertType.choices)
+    attention_level = models.CharField(max_length=20, choices=AttentionLevel.choices)
+    title = models.CharField(max_length=160)
+    message = models.TextField()
+    due_date_snapshot = models.DateField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["case", "recipient", "alert_type"],
+                name="unique_academic_alert_per_case_recipient_type",
+            )
+        ]
+        ordering = ["-attention_level", "due_date_snapshot", "-created_at"]
+
+    def __str__(self):
+        return f"{self.get_alert_type_display()} - {self.case.code} - {self.recipient}"

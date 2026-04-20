@@ -187,7 +187,7 @@ def ensure_academic_demo_data(force_refresh=False):
             "legal_area": "Civil",
             "status": Case.Status.IN_PROGRESS,
             "priority": Case.Priority.HIGH,
-            "due_date": today + timedelta(days=15),
+            "due_date": today + timedelta(days=2),
             "student": students["2026003"],
             "professor": professor,
             "metrics": {
@@ -221,7 +221,7 @@ def ensure_academic_demo_data(force_refresh=False):
             "legal_area": "Laboral",
             "status": Case.Status.IN_PROGRESS,
             "priority": Case.Priority.MEDIUM,
-            "due_date": today + timedelta(days=9),
+            "due_date": today - timedelta(days=1),
             "student": students["2026004"],
             "professor": second_professor,
             "metrics": {
