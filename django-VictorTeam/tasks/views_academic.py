@@ -1,11 +1,13 @@
 """Academic case views."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
+from tasks.models import AcademicComment, Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_communication_service import (
     get_case_communication_context,
 )
@@ -143,6 +145,39 @@ def case_academic_communication(request, case_code):
             "draft_comment": "",
         }
     )
+
+    if request.method == "POST":
+        if context["communication_forbidden"]:
+            return render(
+                request,
+                "academic/case_academic_communication.html",
+                context,
+                status=403,
+            )
+
+        draft_comment = request.POST.get("comment", "")
+        new_comment = AcademicComment(
+            case=context["case"],
+            author=request.user,
+            message=draft_comment,
+        )
+
+        try:
+            new_comment.full_clean()
+        except ValidationError as error:
+            context["validation_error"] = True
+            context["draft_comment"] = draft_comment
+            context["validation_message"] = error.message_dict["message"][0]
+            return render(
+                request,
+                "academic/case_academic_communication.html",
+                context,
+                status=200,
+            )
+
+        new_comment.save()
+        messages.success(request, "Comentario academico enviado correctamente.")
+        return redirect("tasks:case_academic_communication", case_code=case_code)
 
     return render(
         request,

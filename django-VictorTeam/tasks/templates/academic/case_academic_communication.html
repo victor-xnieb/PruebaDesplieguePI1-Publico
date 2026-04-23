@@ -74,6 +74,14 @@
     </header>
 
     <main class="case-layout communication-layout">
+        {% if messages %}
+            <section class="panel panel--description panel--communication-single">
+                {% for message in messages %}
+                    <p class="flash-message flash-message--{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+
         {% if communication_forbidden %}
             <section class="panel panel--description panel--communication-single">
                 <div class="panel__header">
@@ -127,7 +135,8 @@
                     <p class="communication-note__text">Cada comentario quedara vinculado al caso y al seguimiento academico para mantener una comunicacion organizada.</p>
                 </div>
 
-                <form class="composer-form" action="#" method="get">
+                <form class="composer-form" method="post">
+                    {% csrf_token %}
                     <label class="composer-form__field">
                         <span>Comentario academico</span>
                         <textarea
@@ -140,12 +149,12 @@
                     </label>
 
                     {% if validation_error %}
-                        <p class="field-error">El comentario no puede enviarse vacio. Agrega una observacion antes de continuar.</p>
+                        <p class="field-error">{{ validation_message|default:"El comentario no puede enviarse vacio. Agrega una observacion antes de continuar." }}</p>
                     {% else %}
                         <p class="field-help">El historial mostrara quien escribio cada comentario y el momento del registro.</p>
                     {% endif %}
 
-                    <button type="button" class="button button--full-width">Enviar comentario</button>
+                    <button type="submit" class="button button--full-width">Enviar comentario</button>
                 </form>
             </section>
         {% endif %}

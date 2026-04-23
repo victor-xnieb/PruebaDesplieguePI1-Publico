@@ -1089,6 +1089,20 @@ body.academic-body {
     color: var(--color-text);
 }
 
+.flash-message {
+    margin: 0;
+    border: 1px solid var(--color-border);
+    padding: 18px 20px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.flash-message--success {
+    border-color: #9ed8b4;
+    background: #ecf8f0;
+    color: #1d5f34;
+}
+
 @media (max-width: 980px) {
     .case-layout {
         grid-template-columns: 1fr;

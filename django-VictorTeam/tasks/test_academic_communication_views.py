@@ -131,3 +131,49 @@ class AcademicCommunicationViewTestCase(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertTrue(response.context["communication_forbidden"])
+
+    def test_professor_can_post_a_new_academic_comment(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.post(
+            reverse("tasks:case_academic_communication", args=[self.case.code]),
+            {"comment": "Nuevo comentario academico del profesor."},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Comentario academico enviado correctamente.")
+        self.assertContains(response, "Nuevo comentario academico del profesor.")
+        self.assertEqual(
+            AcademicComment.objects.filter(case=self.case).count(),
+            3,
+        )
+
+    def test_blank_comment_keeps_user_on_page_and_shows_validation(self):
+        self.client.force_login(self.student_user)
+
+        response = self.client.post(
+            reverse("tasks:case_academic_communication", args=[self.case.code]),
+            {"comment": "   "},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "El comentario academico no puede estar vacio.")
+        self.assertEqual(
+            AcademicComment.objects.filter(case=self.case).count(),
+            2,
+        )
+
+    def test_unauthorized_user_cannot_post_comments(self):
+        self.client.force_login(self.other_professor)
+
+        response = self.client.post(
+            reverse("tasks:case_academic_communication", args=[self.case.code]),
+            {"comment": "Intento no autorizado."},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            AcademicComment.objects.filter(case=self.case).count(),
+            2,
+        )
