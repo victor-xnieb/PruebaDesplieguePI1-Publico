@@ -1,0 +1,133 @@
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from tasks.models import AcademicComment, Case, Student, UserRole
+
+
+class AcademicCommunicationViewTestCase(TestCase):
+    def setUp(self):
+        self.professor = get_user_model().objects.create_user(
+            username="profesor.chat",
+            password="secret123",
+            first_name="Laura",
+            last_name="Medina",
+        )
+        UserRole.objects.create(user=self.professor, role=UserRole.TEACHER)
+
+        self.other_professor = get_user_model().objects.create_user(
+            username="profesor.otro",
+            password="secret123",
+        )
+        UserRole.objects.create(user=self.other_professor, role=UserRole.TEACHER)
+
+        self.student_user = get_user_model().objects.create_user(
+            username="estudiante.chat",
+            password="secret123",
+            first_name="Valentina",
+            last_name="Rojas",
+        )
+        UserRole.objects.create(user=self.student_user, role=UserRole.STUDENT)
+
+        self.other_student_user = get_user_model().objects.create_user(
+            username="estudiante.otro",
+            password="secret123",
+        )
+        UserRole.objects.create(user=self.other_student_user, role=UserRole.STUDENT)
+
+        self.student = Student.objects.create(
+            user=self.student_user,
+            name="Valentina Rojas",
+            code="2026301",
+            program="Derecho",
+            academic_load=16,
+        )
+        self.other_student = Student.objects.create(
+            user=self.other_student_user,
+            name="Carlos Salazar",
+            code="2026302",
+            program="Derecho",
+            academic_load=14,
+        )
+
+        self.case = Case.objects.create(
+            code="CJ-CHAT-01",
+            title="Consulta sobre responsabilidad civil",
+            description="Caso para pruebas de comunicacion academica.",
+            legal_area="Civil",
+            status=Case.Status.IN_PROGRESS,
+            priority=Case.Priority.HIGH,
+            due_date=timezone.localdate() + timedelta(days=7),
+            student=self.student,
+            professor=self.professor,
+        )
+
+        self.first_comment = AcademicComment.objects.create(
+            case=self.case,
+            author=self.professor,
+            message="Primera observacion del profesor.",
+        )
+        self.second_comment = AcademicComment.objects.create(
+            case=self.case,
+            author=self.student_user,
+            message="Respuesta del estudiante al caso.",
+        )
+        AcademicComment.objects.filter(pk=self.first_comment.pk).update(
+            created_at=timezone.now() - timedelta(days=2)
+        )
+        AcademicComment.objects.filter(pk=self.second_comment.pk).update(
+            created_at=timezone.now() - timedelta(days=1)
+        )
+
+    def test_professor_can_view_real_comments(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.get(
+            reverse("tasks:case_academic_communication", args=[self.case.code])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Primera observacion del profesor.")
+        self.assertContains(response, "Respuesta del estudiante al caso.")
+        self.assertEqual(
+            [comment.pk for comment in response.context["communication_comments"]],
+            [self.first_comment.pk, self.second_comment.pk],
+        )
+
+    def test_student_assigned_to_the_case_can_view_the_page(self):
+        self.client.force_login(self.student_user)
+
+        response = self.client.get(
+            reverse("tasks:case_academic_communication", args=[self.case.code])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["communication_forbidden"])
+
+    def test_other_professor_cannot_view_case_communication(self):
+        self.client.force_login(self.other_professor)
+
+        response = self.client.get(
+            reverse("tasks:case_academic_communication", args=[self.case.code])
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.context["communication_forbidden"])
+        self.assertContains(
+            response,
+            "No tienes permisos suficientes",
+            status_code=403,
+        )
+
+    def test_other_student_cannot_view_case_communication(self):
+        self.client.force_login(self.other_student_user)
+
+        response = self.client.get(
+            reverse("tasks:case_academic_communication", args=[self.case.code])
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.context["communication_forbidden"])

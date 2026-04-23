@@ -178,6 +178,23 @@ class AcademicComment(models.Model):
     class Meta:
         ordering = ["created_at", "id"]
 
+    @property
+    def author_display_name(self):
+        return self.author.get_full_name() or self.author.username
+
+    @property
+    def author_role_key(self):
+        role_value = getattr(getattr(self.author, "role_profile", None), "role", "")
+        if role_value == UserRole.TEACHER:
+            return "teacher"
+        return "student"
+
+    @property
+    def author_role_label(self):
+        if self.author_role_key == "teacher":
+            return "Profesor"
+        return "Estudiante"
+
     def clean(self):
         if not self.message or not self.message.strip():
             raise ValidationError(
