@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/user_profile.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{{ back_url }}">Navegacion principal</a>
+            <a href="{% url 'tasks:user_directory' %}">Gestion de usuarios</a>
+            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{{ back_url }}" onclick="return navigateBack(event);">{{ back_label }}</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Administracion del sistema</p>
+                    <h1 class="case-header__dashboard-title">{{ page_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout user-profile-layout">
+        <section class="panel user-profile-panel">
+            <div class="panel__header">
+                <h2 class="panel__title">Usuarios registrados</h2>
+                <span class="panel__subtitle">Selecciona un usuario para consultar y actualizar sus datos personales.</span>
+            </div>
+
+            {% if is_denied %}
+                <div class="state-banner state-banner--denied">
+                    <strong>Acceso denegado.</strong>
+                    <span>{{ permission_error }}</span>
+                </div>
+            {% else %}
+                <div class="user-directory-list">
+                    {% for listed_user in users %}
+                        <article class="user-directory-card">
+                            <div class="user-directory-card__content">
+                                <div>
+                                    <p class="user-directory-card__eyebrow">{{ listed_user.role }}</p>
+                                    <h3 class="user-directory-card__title">{{ listed_user.full_name }}</h3>
+                                    <p class="user-directory-card__meta">{{ listed_user.username }} | {{ listed_user.email|default:"Sin correo registrado" }}</p>
+                                </div>
+                                <div class="user-directory-card__details">
+                                    <span>{{ listed_user.document }}</span>
+                                    <span>{{ listed_user.program }}</span>
+                                    <span>{{ listed_user.status }}</span>
+                                </div>
+                            </div>
+                            <a class="button" href="{% url 'tasks:personal_data_update' listed_user.id %}">Editar datos personales</a>
+                        </article>
+                    {% empty %}
+                        <p class="empty-state--prominent">No hay usuarios disponibles para gestionar con los permisos actuales.</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

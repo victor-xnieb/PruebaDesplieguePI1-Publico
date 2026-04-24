@@ -13,12 +13,12 @@
 </head>
 <body class="academic-body">
     <aside id="academic-sidebar" class="academic-sidebar">
-        <h2 class="academic-sidebar__title">{% if is_denied %}Consulta{% else %}Administrador{% endif %}</h2>
+        <h2 class="academic-sidebar__title">{% if is_denied %}Consulta{% else %}{{ role_name }}{% endif %}</h2>
         <nav class="academic-sidebar__nav">
             <a href="{% url 'tasks:role_selection' %}">Inicio</a>
-            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
-            <a href="{% url 'tasks:register_student' %}">Registro de estudiante</a>
-            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            <a href="{{ back_url }}">Navegacion principal</a>
+            <a href="{% url 'tasks:user_directory' %}">Gestion de usuarios</a>
+            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
         </nav>
     </aside>
     <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="case-header__content">
-            <a class="page-back-link" href="{% url 'tasks:teacher_dashboard' %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <a class="page-back-link" href="{{ back_url }}" onclick="return navigateBack(event);">{{ back_label }}</a>
             <div class="case-header__top case-header__top--stacked">
                 <div>
                     <p class="case-header__eyebrow">Gestion de usuarios</p>
@@ -51,42 +51,38 @@
             <div class="panel__header user-profile-header">
                 <div>
                     <h2 class="panel__title">Detalle del usuario</h2>
-                    <span class="panel__subtitle">Vista base para la HU_12 con datos mock y estados visuales preparados para futura integracion.</span>
-                </div>
-                <div class="user-profile-header__actions">
-                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}">Estado base</a>
-                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=success">Estado exitoso</a>
-                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=invalid">Estado con errores</a>
-                    <a class="button button--secondary" href="{% url 'tasks:personal_data_update' user_context.id %}?state=denied">Acceso denegado</a>
+                    <span class="panel__subtitle">Actualiza la informacion personal permitida y conserva la coherencia de los datos del usuario dentro del sistema.</span>
                 </div>
             </div>
 
-            <div class="user-context-grid">
-                <article class="meta-card">
-                    <span class="meta-card__label">ID usuario</span>
-                    <span class="meta-card__value">USR-{{ user_context.id }}</span>
-                </article>
-                <article class="meta-card">
-                    <span class="meta-card__label">Nombre</span>
-                    <span class="meta-card__value">{{ user_context.full_name }}</span>
-                </article>
-                <article class="meta-card">
-                    <span class="meta-card__label">Rol</span>
-                    <span class="meta-card__value">{{ user_context.role }}</span>
-                </article>
-                <article class="meta-card">
-                    <span class="meta-card__label">Estado</span>
-                    <span class="meta-card__value">{{ user_context.status }}</span>
-                </article>
-                <article class="meta-card">
-                    <span class="meta-card__label">Documento</span>
-                    <span class="meta-card__value">{{ user_context.document }}</span>
-                </article>
-                <article class="meta-card">
-                    <span class="meta-card__label">Usuario</span>
-                    <span class="meta-card__value">{{ user_context.username }}</span>
-                </article>
-            </div>
+            {% if user_context %}
+                <div class="user-context-grid">
+                    <article class="meta-card">
+                        <span class="meta-card__label">ID usuario</span>
+                        <span class="meta-card__value">USR-{{ user_context.id }}</span>
+                    </article>
+                    <article class="meta-card">
+                        <span class="meta-card__label">Nombre</span>
+                        <span class="meta-card__value">{{ user_context.full_name }}</span>
+                    </article>
+                    <article class="meta-card">
+                        <span class="meta-card__label">Rol</span>
+                        <span class="meta-card__value">{{ user_context.role }}</span>
+                    </article>
+                    <article class="meta-card">
+                        <span class="meta-card__label">Estado</span>
+                        <span class="meta-card__value">{{ user_context.status }}</span>
+                    </article>
+                    <article class="meta-card">
+                        <span class="meta-card__label">Documento</span>
+                        <span class="meta-card__value">{{ user_context.document }}</span>
+                    </article>
+                    <article class="meta-card">
+                        <span class="meta-card__label">Usuario</span>
+                        <span class="meta-card__value">{{ user_context.username }}</span>
+                    </article>
+                </div>
+            {% endif %}
 
             {% if success_message %}
                 <div class="state-banner state-banner--success">
@@ -101,24 +97,26 @@
                     <span>No tienes permisos suficientes para editar los datos personales de este usuario.</span>
                 </div>
 
-                <section class="user-summary-grid">
-                    <article class="summary-card">
-                        <span class="summary-card__label">Correo electronico</span>
-                        <span class="summary-card__value">{{ form_data.email }}</span>
-                    </article>
-                    <article class="summary-card">
-                        <span class="summary-card__label">Telefono</span>
-                        <span class="summary-card__value">{{ form_data.phone_number }}</span>
-                    </article>
-                    <article class="summary-card">
-                        <span class="summary-card__label">Direccion</span>
-                        <span class="summary-card__value">{{ form_data.address }}</span>
-                    </article>
-                    <article class="summary-card">
-                        <span class="summary-card__label">Ciudad</span>
-                        <span class="summary-card__value">{{ form_data.city }}</span>
-                    </article>
-                </section>
+                {% if user_context.student_profile %}
+                    <section class="user-summary-grid">
+                        <article class="summary-card">
+                            <span class="summary-card__label">Correo electronico</span>
+                            <span class="summary-card__value">{{ user_context.student_profile.email|default:user_context.username }}</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-card__label">Telefono</span>
+                            <span class="summary-card__value">{{ user_context.student_profile.phone_number }}</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-card__label">Direccion</span>
+                            <span class="summary-card__value">{{ user_context.student_profile.address }}</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-card__label">Ciudad</span>
+                            <span class="summary-card__value">{{ user_context.student_profile.city }}</span>
+                        </article>
+                    </section>
+                {% endif %}
             {% else %}
                 <div class="user-profile-note">
                     <p>{{ allowed_roles_note }}</p>
@@ -128,54 +126,65 @@
                 <form class="user-form" method="post">
                     {% csrf_token %}
                     <div class="user-form__grid">
-                        <div class="form-field">
+                        <div class="form-field {% if form.first_name.errors %}form-field--error{% endif %}">
                             <label for="first_name">Nombres*</label>
-                            <input id="first_name" name="first_name" type="text" value="{{ form_data.first_name }}">
+                            <input id="first_name" name="first_name" type="text" value="{{ form.first_name.value|default:'' }}">
+                            {% for error in form.first_name.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
                         </div>
 
-                        <div class="form-field">
+                        <div class="form-field {% if form.last_name.errors %}form-field--error{% endif %}">
                             <label for="last_name">Apellidos*</label>
-                            <input id="last_name" name="last_name" type="text" value="{{ form_data.last_name }}">
+                            <input id="last_name" name="last_name" type="text" value="{{ form.last_name.value|default:'' }}">
+                            {% for error in form.last_name.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
                         </div>
 
-                        <div class="form-field {% if errors.email %}form-field--error{% endif %}">
+                        <div class="form-field {% if form.email.errors %}form-field--error{% endif %}">
                             <label for="email">Correo electronico*</label>
-                            <input id="email" name="email" type="email" value="{{ form_data.email }}">
-                            {% if errors.email %}
-                                <span class="field-error">{{ errors.email }}</span>
-                            {% endif %}
+                            <input id="email" name="email" type="email" value="{{ form.email.value|default:'' }}">
+                            {% for error in form.email.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
                         </div>
 
-                        <div class="form-field {% if errors.phone_number %}form-field--error{% endif %}">
-                            <label for="phone_number">Telefono*</label>
-                            <input id="phone_number" name="phone_number" type="text" value="{{ form_data.phone_number }}">
-                            {% if errors.phone_number %}
-                                <span class="field-error">{{ errors.phone_number }}</span>
-                            {% endif %}
-                        </div>
+                        {% if form.phone_number %}
+                            <div class="form-field {% if form.phone_number.errors %}form-field--error{% endif %}">
+                                <label for="phone_number">Telefono*</label>
+                                <input id="phone_number" name="phone_number" type="text" value="{{ form.phone_number.value|default:'' }}">
+                                {% for error in form.phone_number.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
 
-                        <div class="form-field user-form__field--wide {% if errors.address %}form-field--error{% endif %}">
-                            <label for="address">Direccion*</label>
-                            <input id="address" name="address" type="text" value="{{ form_data.address }}">
-                            {% if errors.address %}
-                                <span class="field-error">{{ errors.address }}</span>
-                            {% endif %}
-                        </div>
+                            <div class="form-field user-form__field--wide {% if form.address.errors %}form-field--error{% endif %}">
+                                <label for="address">Direccion*</label>
+                                <input id="address" name="address" type="text" value="{{ form.address.value|default:'' }}">
+                                {% for error in form.address.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
 
-                        <div class="form-field">
-                            <label for="city">Ciudad*</label>
-                            <input id="city" name="city" type="text" value="{{ form_data.city }}">
-                        </div>
+                            <div class="form-field {% if form.city.errors %}form-field--error{% endif %}">
+                                <label for="city">Ciudad*</label>
+                                <input id="city" name="city" type="text" value="{{ form.city.value|default:'' }}">
+                                {% for error in form.city.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
 
-                        <div class="form-field">
-                            <label for="eps">EPS</label>
-                            <input id="eps" name="eps" type="text" value="{{ form_data.eps }}">
-                        </div>
+                            <div class="form-field">
+                                <label for="eps">EPS</label>
+                                <input id="eps" name="eps" type="text" value="{{ form.eps.value|default:'' }}">
+                            </div>
 
-                        <div class="form-field user-form__field--wide">
-                            <label for="emergency_contact">Contacto de emergencia</label>
-                            <input id="emergency_contact" name="emergency_contact" type="text" value="{{ form_data.emergency_contact }}">
-                        </div>
+                            <div class="form-field user-form__field--wide">
+                                <label for="emergency_contact">Contacto de emergencia</label>
+                                <input id="emergency_contact" name="emergency_contact" type="text" value="{{ form.emergency_contact.value|default:'' }}">
+                            </div>
+                        {% endif %}
 
                         <div class="form-field form-field--readonly">
                             <label for="document_ref">Documento</label>
@@ -188,7 +197,7 @@
                         </div>
                     </div>
 
-                    {% if errors %}
+                    {% if form.errors %}
                         <div class="state-banner state-banner--error">
                             <strong>No fue posible actualizar los datos.</strong>
                             <span>Corrige los campos resaltados antes de volver a intentar.</span>
@@ -196,8 +205,8 @@
                     {% endif %}
 
                     <div class="button-row user-form__actions">
-                        <button class="button" type="button">Guardar cambios</button>
-                        <a class="button button--secondary" href="{% url 'tasks:teacher_dashboard' %}">Cancelar</a>
+                        <button class="button" type="submit">Guardar cambios</button>
+                        <a class="button button--secondary" href="{{ back_url }}">Cancelar</a>
                     </div>
                 </form>
             {% endif %}
