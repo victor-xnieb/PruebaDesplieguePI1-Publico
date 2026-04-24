@@ -984,6 +984,33 @@ body.academic-body {
     white-space: nowrap;
 }
 
+.communication-message__timestamps {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.communication-message__time-detail {
+    color: #3b4354;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.communication-message__edited {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid #cad1df;
+    background: #f3f5fa;
+    color: #3b4354;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 .communication-message__body {
     margin: 0;
     font-size: 16px;
@@ -1176,6 +1203,10 @@ body.academic-body {
 
     .communication-message__time {
         white-space: normal;
+    }
+
+    .communication-message__timestamps {
+        align-items: flex-start;
     }
 }
 

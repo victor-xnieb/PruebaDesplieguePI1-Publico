@@ -195,6 +195,10 @@ class AcademicComment(models.Model):
             return "Profesor"
         return "Estudiante"
 
+    @property
+    def was_edited(self):
+        return self.updated_at > self.created_at
+
     def clean(self):
         if not self.message or not self.message.strip():
             raise ValidationError(

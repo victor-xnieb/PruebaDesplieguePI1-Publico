@@ -110,7 +110,13 @@
                                         <span class="communication-message__role communication-message__role--{{ comment.author_role_key }}">{{ comment.author_role_label }}</span>
                                         <h3 class="communication-message__author">{{ comment.author_display_name }}</h3>
                                     </div>
-                                    <time class="communication-message__time">{{ comment.created_at|date:"d/m/Y h:i a" }}</time>
+                                    <div class="communication-message__timestamps">
+                                        <time class="communication-message__time">{{ comment.created_at|date:"d/m/Y" }}</time>
+                                        <span class="communication-message__time-detail">{{ comment.created_at|date:"g:i a" }}</span>
+                                        {% if comment.was_edited %}
+                                            <span class="communication-message__edited">Editado</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                                 <p class="communication-message__body">{{ comment.message }}</p>
                             </article>

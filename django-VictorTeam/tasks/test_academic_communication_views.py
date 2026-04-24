@@ -81,6 +81,9 @@ class AcademicCommunicationViewTestCase(TestCase):
         AcademicComment.objects.filter(pk=self.second_comment.pk).update(
             created_at=timezone.now() - timedelta(days=1)
         )
+        AcademicComment.objects.filter(pk=self.first_comment.pk).update(
+            updated_at=timezone.now()
+        )
 
     def test_professor_can_view_real_comments(self):
         self.client.force_login(self.professor)
@@ -96,6 +99,15 @@ class AcademicCommunicationViewTestCase(TestCase):
             [comment.pk for comment in response.context["communication_comments"]],
             [self.first_comment.pk, self.second_comment.pk],
         )
+
+    def test_history_identifies_comments_that_were_edited(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.get(
+            reverse("tasks:case_academic_communication", args=[self.case.code])
+        )
+
+        self.assertContains(response, "Editado")
 
     def test_student_assigned_to_the_case_can_view_the_page(self):
         self.client.force_login(self.student_user)
