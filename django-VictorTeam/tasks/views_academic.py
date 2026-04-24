@@ -3,11 +3,15 @@
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.core.exceptions import ValidationError
 
 from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_history_service import get_case_detail_context
 from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
+from tasks.services.case_reassignment_service import (get_case_reassignment_context,
+    reassign_case,
+)
 
 
 @login_required
@@ -132,20 +136,52 @@ def case_metric_update(request, case_code, metric_id):
 
     return redirect("tasks:case_detail", case_code=case_code)
 
-@login_required
+
+def _render_reassignment_forbidden(request, case_code):
+    return render(
+        request,
+        "academic/case_reassignment.html",
+        {
+            "case_code": case_code,
+            "permission_error": (
+                "No tienes permisos suficientes para reasignar este caso. "
+                "Solo los profesores pueden realizar esta accion."
+            ),
+        },
+        status=403,
+    )
+
+@login_required(login_url="tasks:role_selection")
 def case_reassignment(request, case_code):
-    """
-    Vista de reasignacion de caso.
-    Retorna datos mock para revisar el diseno.
-    La logica real (validacion, persistencia, historial) se conecta en el siguiente commit.
-    """
-    context = {
-        "case_code": case_code,
-        "case_title": "Division de bienes de sociedad conyugal",
-        "current_student": "Andres Zeng",
-        "professor_name": "Diego Cortes",
-        "due_date": "04/05/2026",
-        "legal_area": "Civil",
-        "permission_error": None,
-    }
+    role_profile = getattr(request.user, "role_profile", None)
+ 
+    if role_profile is None or role_profile.role != UserRole.TEACHER:
+        return _render_reassignment_forbidden(request, case_code)
+ 
+    case = get_object_or_404(Case, code=case_code, is_active=True)
+ 
+    if request.method == "POST":
+        new_student_id = request.POST.get("student_id", "").strip()
+        reason = request.POST.get("reason", "").strip()
+ 
+        try:
+            reassign_case(
+                case_code=case_code,
+                new_student_id=int(new_student_id),
+                reason=reason,
+                author=request.user,
+            )
+            return redirect("tasks:case_detail", case_code=case_code)
+ 
+        except (ValidationError, ValueError, Exception) as exc:
+            error_message = (
+                exc.message
+                if hasattr(exc, "message")
+                else str(exc)
+            )
+            context = get_case_reassignment_context(case_code)
+            context["form_error"] = error_message
+            return render(request, "academic/case_reassignment.html", context, status=422)
+ 
+    context = get_case_reassignment_context(case_code)
     return render(request, "academic/case_reassignment.html", context)
