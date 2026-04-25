@@ -86,3 +86,23 @@ def get_new_case_notifications_for_user(user):
         .filter(recipient=user, is_new=True)
         .order_by("-created_at", "-id")
     )
+
+
+def get_dashboard_case_notification_cards(user, limit=3):
+    cards = []
+    notifications = get_new_case_notifications_for_user(user)[:limit]
+
+    for notification in notifications:
+        color = "#4ec67d"
+        if notification.notification_type == CaseAssignmentNotification.NotificationType.REASSIGNED:
+            color = "#5b57ec"
+
+        cards.append(
+            {
+                "title": notification.title,
+                "description": notification.message,
+                "color": color,
+            }
+        )
+
+    return cards

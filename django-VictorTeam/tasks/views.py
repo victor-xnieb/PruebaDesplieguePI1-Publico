@@ -5,6 +5,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .models import Student, UserRole
+from .services.case_assignment_notification_service import (
+    get_dashboard_case_notification_cards,
+)
 
 
 def register_student(request):
@@ -151,23 +154,7 @@ def logout_view(request):
 
 @login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
-    notifications = [
-        {
-            'title': 'CJ-2026-184',
-            'description': 'El caso CJ-2026-184 requiere una actuacion obligatoria antes del 18 de marzo de 2026',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Actualizacion requerida en seguimiento academico',
-            'description': 'Tienes una observacion sin atender en tu panel de seguimiento. Es necesario revisarla y dar respuesta cuanto antes para mantener al dia tu proceso y evitar consecuencias academicas.',
-            'color': '#eff043',
-        },
-        {
-            'title': 'Nuevo caso asignado',
-            'description': 'Andres, un nuevo caso con codigo FAM-308 se te ha asignado. Revisa tu panel de casos para ver mas informacion sobre el.',
-            'color': '#5b57ec',
-        },
-    ]
+    notifications = get_dashboard_case_notification_cards(request.user)
 
     services = [
         {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
@@ -189,23 +176,7 @@ def student_dashboard(request):
 
 @login_required(login_url='tasks:role_selection')
 def teacher_dashboard(request):
-    notifications = [
-        {
-            'title': 'Caso proximo a vencer',
-            'description': 'El caso CJ-2026-184 asignado a Andres Zeng tiene una fecha limite dentro de las proximas 24 horas. Revisa el avance del caso y valida si se requiere intervencion o reasignacion.',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Acumulacion de memos',
-            'description': 'El estudiante Juan Torres alcanzo 3 memos disciplinarios. El sistema genero una alerta de sancion automatica y requiere revision del profesor.',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Caso sin actualizacion critica',
-            'description': 'El estudiante Andres Perez no registra movimientos en el caso FAM-308 desde hace 7 dias. Se recomienda revisar el seguimiento para evitar retrasos en el proceso.',
-            'color': '#eff043',
-        },
-    ]
+    notifications = get_dashboard_case_notification_cards(request.user)
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},

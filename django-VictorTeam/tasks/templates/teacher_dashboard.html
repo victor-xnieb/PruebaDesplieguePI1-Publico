@@ -329,6 +329,12 @@
               <p>{{ notification.description }}</p>
               <div class="swatch-square" aria-hidden="true"></div>
             </article>
+          {% empty %}
+            <article class="card" style="--status-color: #d6d7dd;">
+              <h3>No hay novedades recientes</h3>
+              <p>No tienes notificaciones nuevas por asignacion o reasignacion de casos.</p>
+              <div class="swatch-square" aria-hidden="true"></div>
+            </article>
           {% endfor %}
         </div>
       </article>
