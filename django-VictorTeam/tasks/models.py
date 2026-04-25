@@ -90,6 +90,29 @@ class Case(models.Model):
     def __str__(self):
         return self.code
 
+    def save(self, *args, **kwargs):
+        previous_state = None
+        is_new = self.pk is None
+
+        if not is_new:
+            previous_state = (
+                Case.objects.filter(pk=self.pk)
+                .values("student_id", "professor_id")
+                .first()
+            )
+
+        super().save(*args, **kwargs)
+
+        from tasks.services.case_assignment_notification_service import (
+            generate_case_assignment_notifications,
+        )
+
+        generate_case_assignment_notifications(
+            self,
+            created=is_new,
+            previous_state=previous_state,
+        )
+
 
 class CaseHistoryEntry(models.Model):
     class EntryType(models.TextChoices):
@@ -157,3 +180,34 @@ class CaseMetricScore(models.Model):
 
     def __str__(self):
         return f"{self.case.code} - {self.get_category_display()}"
+
+
+class CaseAssignmentNotification(models.Model):
+    class NotificationType(models.TextChoices):
+        ASSIGNED = "assigned", "Caso asignado"
+        REASSIGNED = "reassigned", "Caso reasignado"
+
+    case = models.ForeignKey(
+        Case,
+        on_delete=models.CASCADE,
+        related_name="assignment_notifications",
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="case_assignment_notifications",
+    )
+    notification_type = models.CharField(
+        max_length=20,
+        choices=NotificationType.choices,
+    )
+    title = models.CharField(max_length=160)
+    message = models.TextField()
+    is_new = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.get_notification_type_display()} - {self.case.code}"
