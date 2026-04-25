@@ -6,6 +6,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_history_service import get_case_detail_context
+from tasks.services.case_assignment_notification_service import (
+    get_new_case_notifications_for_user,
+)
 from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
 
@@ -59,6 +62,30 @@ def student_academic_metrics(request, student_id=None):
     )
     context["role_name"] = "Estudiante"
     return render(request, "academic/student_metrics.html", context)
+
+
+@login_required(login_url="tasks:role_selection")
+def case_assignment_notifications(request):
+    role_profile = getattr(request.user, "role_profile", None)
+    role_name = role_profile.get_role_display() if role_profile else "Usuario"
+    dashboard_url_name = "tasks:access_success"
+
+    if role_profile:
+        if role_profile.role == UserRole.STUDENT:
+            dashboard_url_name = "tasks:student_dashboard"
+        elif role_profile.role == UserRole.TEACHER:
+            dashboard_url_name = "tasks:teacher_dashboard"
+
+    return render(
+        request,
+        "academic/case_assignment_notifications.html",
+        {
+            "notifications": list(get_new_case_notifications_for_user(request.user)),
+            "dashboard_title": "Notificaciones de casos",
+            "role_name": role_name,
+            "dashboard_url_name": dashboard_url_name,
+        },
+    )
 
 
 @login_required
