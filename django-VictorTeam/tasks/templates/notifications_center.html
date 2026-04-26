@@ -72,7 +72,7 @@
 
                 <div class="notifications-list">
                     {% for notification in mock_notifications %}
-                        <article class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
+                        <a href="{% url 'tasks:notification_detail' notification.id %}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
                             <div class="notification-card__accent"></div>
                             <div class="notification-card__content">
                                 <div class="notification-card__top">
@@ -85,10 +85,10 @@
                                 <p class="notification-card__description">{{ notification.description }}</p>
                                 <div class="notification-card__footer">
                                     <span class="notification-card__time">{{ notification.time }}</span>
-                                    <button type="button" class="notification-card__action">Marcar como leida</button>
+                                    <span class="notification-card__action">Ver detalle</span>
                                 </div>
                             </div>
-                        </article>
+                        </a>
                     {% endfor %}
                 </div>
             </div>
