@@ -111,6 +111,16 @@
       font-weight: 800;
     }
 
+    .panel-head__link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .panel-head__link:hover,
+    .panel-head__link:focus {
+      text-decoration: underline;
+    }
+
     .stack {
       display: grid;
       gap: 14px;
@@ -319,7 +329,7 @@
             <path d="M3 11L18 5"></path>
             <path d="M8 21L13 17"></path>
           </svg>
-          <h2>Notificaciones</h2>
+          <h2><a class="panel-head__link" href="{% url 'tasks:notifications_center' %}">Notificaciones</a></h2>
         </div>
 
         <div class="stack">
