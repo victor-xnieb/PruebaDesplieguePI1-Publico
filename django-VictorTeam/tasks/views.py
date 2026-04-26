@@ -146,6 +146,14 @@ def build_notification_summary_cards(notification_items):
     ]
 
 
+def filter_notifications_by_status(notification_items, status_filter):
+    if status_filter == 'unread':
+        return [item for item in notification_items if item['status'] == 'No leida']
+    if status_filter == 'read':
+        return [item for item in notification_items if item['status'] == 'Leida']
+    return notification_items
+
+
 def get_notification_by_id(role, notification_id):
     notifications = get_notifications_for_role(role)
 
@@ -345,13 +353,22 @@ def notifications_center(request):
     current_role = role_profile.role if role_profile else None
     base_notifications = get_notifications_for_role(current_role)
     notification_items = build_notification_center_items(base_notifications)
+    selected_filter = request.GET.get('filter', 'all')
+    allowed_filters = {'all', 'unread', 'read'}
+
+    if selected_filter not in allowed_filters:
+        selected_filter = 'all'
+
+    filtered_notifications = filter_notifications_by_status(notification_items, selected_filter)
     summary_cards = build_notification_summary_cards(notification_items)
 
     return render(request, 'notifications_center.html', {
         'role_name': role_name,
         'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
-        'mock_notifications': notification_items,
+        'current_role': current_role,
+        'mock_notifications': filtered_notifications,
         'summary_cards': summary_cards,
+        'selected_filter': selected_filter,
     })
 
 
@@ -371,5 +388,6 @@ def notification_detail(request, notification_id):
     return render(request, 'notification_detail.html', {
         'role_name': role_name,
         'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
+        'current_role': current_role,
         'notification': notification_item,
     })

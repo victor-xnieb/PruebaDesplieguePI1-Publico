@@ -97,9 +97,24 @@
     <aside id="academic-sidebar" class="academic-sidebar">
         <h2 class="academic-sidebar__title">{{ role_name }}</h2>
         <nav class="academic-sidebar__nav">
-            <a href="{% url dashboard_url %}">Menu principal</a>
-            <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
-            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% if current_role == 'student' %}
+                <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+                <a href="#">Mis casos</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% elif current_role == 'teacher' %}
+                <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+                <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+                <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% else %}
+                <a href="{% url dashboard_url %}">Menu principal</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% endif %}
         </nav>
     </aside>
     <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>

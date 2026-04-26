@@ -15,9 +15,24 @@
     <aside id="academic-sidebar" class="academic-sidebar">
         <h2 class="academic-sidebar__title">{{ role_name }}</h2>
         <nav class="academic-sidebar__nav">
-            <a href="{% url dashboard_url %}">Menu principal</a>
-            <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
-            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% if current_role == 'student' %}
+                <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+                <a href="#">Mis casos</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% elif current_role == 'teacher' %}
+                <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+                <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+                <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% else %}
+                <a href="{% url dashboard_url %}">Menu principal</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% endif %}
         </nav>
     </aside>
     <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
@@ -63,33 +78,41 @@
                         <p class="notifications-panel__eyebrow">Vista de diseno</p>
                         <h2 class="notifications-panel__title">Notificaciones recientes</h2>
                     </div>
-                    <div class="notifications-filters" aria-label="Filtros visuales de referencia">
-                        <button type="button" class="notifications-filter notifications-filter--active">Todas</button>
-                        <button type="button" class="notifications-filter">No leidas</button>
-                        <button type="button" class="notifications-filter">Leidas</button>
+                    <div class="notifications-filters" aria-label="Filtros de notificaciones">
+                        <a href="{% url 'tasks:notifications_center' %}?filter=all" class="notifications-filter {% if selected_filter == 'all' %}notifications-filter--active{% endif %}">Todas</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=unread" class="notifications-filter {% if selected_filter == 'unread' %}notifications-filter--active{% endif %}">No leidas</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=read" class="notifications-filter {% if selected_filter == 'read' %}notifications-filter--active{% endif %}">Leidas</a>
                     </div>
                 </div>
 
                 <div class="notifications-list">
-                    {% for notification in mock_notifications %}
-                        <a href="{% url 'tasks:notification_detail' notification.id %}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
-                            <div class="notification-card__accent"></div>
-                            <div class="notification-card__content">
-                                <div class="notification-card__top">
-                                    <div>
-                                        <p class="notification-card__category">{{ notification.category }}</p>
-                                        <h3 class="notification-card__title">{{ notification.title }}</h3>
+                    {% if mock_notifications %}
+                        {% for notification in mock_notifications %}
+                            <a href="{% url 'tasks:notification_detail' notification.id %}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
+                                <div class="notification-card__accent"></div>
+                                <div class="notification-card__content">
+                                    <div class="notification-card__top">
+                                        <div>
+                                            <p class="notification-card__category">{{ notification.category }}</p>
+                                            <h3 class="notification-card__title">{{ notification.title }}</h3>
+                                        </div>
+                                        <span class="notification-status notification-status--{% if notification.status == 'No leida' %}unread{% else %}read{% endif %}">{{ notification.status }}</span>
                                     </div>
-                                    <span class="notification-status notification-status--{% if notification.status == 'No leida' %}unread{% else %}read{% endif %}">{{ notification.status }}</span>
+                                    <p class="notification-card__description">{{ notification.description }}</p>
+                                    <div class="notification-card__footer">
+                                        <span class="notification-card__time">{{ notification.time }}</span>
+                                        <span class="notification-card__action">Ver detalle</span>
+                                    </div>
                                 </div>
-                                <p class="notification-card__description">{{ notification.description }}</p>
-                                <div class="notification-card__footer">
-                                    <span class="notification-card__time">{{ notification.time }}</span>
-                                    <span class="notification-card__action">Ver detalle</span>
-                                </div>
-                            </div>
-                        </a>
-                    {% endfor %}
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <section class="panel empty-panel">
+                            <p class="support-panel__eyebrow">Sin resultados</p>
+                            <h2 class="empty-panel__title">No hay notificaciones para este filtro</h2>
+                            <p class="empty-panel__description">Prueba con otra vista para consultar todas las notificaciones o revisar las pendientes de lectura.</p>
+                        </section>
+                    {% endif %}
                 </div>
             </div>
 

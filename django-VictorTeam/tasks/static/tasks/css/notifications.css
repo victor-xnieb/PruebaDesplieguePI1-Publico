@@ -123,6 +123,9 @@
 }
 
 .notifications-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
     padding: 10px 16px;
     border: 1px solid var(--color-border);
@@ -131,6 +134,7 @@
     color: #303444;
     font: inherit;
     font-weight: 700;
+    text-decoration: none;
 }
 
 .notifications-filter--active {
