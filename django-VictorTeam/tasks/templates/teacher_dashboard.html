@@ -138,6 +138,14 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
+    .card--read {
+      opacity: 0.8;
+    }
+
+    .card--unread {
+      box-shadow: 0 16px 28px rgba(87, 84, 235, 0.18);
+    }
+
     .card:hover,
     .card:focus {
       transform: translateY(-2px);
@@ -157,6 +165,24 @@
       line-height: 1.35;
       color: var(--muted);
       max-width: 92%;
+    }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #eef0ff;
+      color: #4343d0;
+    }
+
+    .card-status--read {
+      background: #eef1f5;
+      color: #687284;
     }
 
     .swatch-square {
@@ -344,7 +370,8 @@
 
         <div class="stack">
           {% for notification in notifications %}
-            <a class="card" href="{% url 'tasks:notification_detail' notification.id %}" style="--status-color: {{ notification.color }};">
+            <a class="card {% if notification.status == 'Leida' %}card--read{% else %}card--unread{% endif %}" href="{% url 'tasks:notification_detail' notification.id %}?mark_read=1" style="--status-color: {{ notification.color }};">
+              <span class="card-status {% if notification.status == 'Leida' %}card-status--read{% endif %}">{{ notification.status }}</span>
               <h3>{{ notification.title }}</h3>
               <p>{{ notification.description }}</p>
               <div class="swatch-square" aria-hidden="true"></div>

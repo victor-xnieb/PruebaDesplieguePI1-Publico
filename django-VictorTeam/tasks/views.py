@@ -97,6 +97,44 @@ def get_notifications_for_role(role):
     return []
 
 
+def get_notification_status_session_key(role, user_id):
+    return f'notification_status::{user_id}::{role}'
+
+
+def get_notification_status_overrides(request, role):
+    if request.user.is_anonymous or not role:
+        return {}
+
+    session_key = get_notification_status_session_key(role, request.user.id)
+    return request.session.get(session_key, {})
+
+
+def save_notification_status_override(request, role, notification_id, status):
+    if request.user.is_anonymous or not role:
+        return
+
+    session_key = get_notification_status_session_key(role, request.user.id)
+    overrides = request.session.get(session_key, {}).copy()
+    overrides[str(notification_id)] = status
+    request.session[session_key] = overrides
+    request.session.modified = True
+
+
+def apply_notification_status_overrides(notifications, overrides):
+    enriched_notifications = []
+
+    for notification in notifications:
+        notification_item = notification.copy()
+        override_status = overrides.get(str(notification_item['id']))
+
+        if override_status in {'Leida', 'No leida'}:
+            notification_item['status'] = override_status
+
+        enriched_notifications.append(notification_item)
+
+    return enriched_notifications
+
+
 def build_notification_center_items(notifications):
     items = []
 
@@ -308,7 +346,10 @@ def logout_view(request):
 
 @login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
-    notifications = get_student_notifications()
+    notifications = apply_notification_status_overrides(
+        get_student_notifications(),
+        get_notification_status_overrides(request, UserRole.STUDENT),
+    )
 
     services = [
         {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
@@ -330,7 +371,10 @@ def student_dashboard(request):
 
 @login_required(login_url='tasks:role_selection')
 def teacher_dashboard(request):
-    notifications = get_teacher_notifications()
+    notifications = apply_notification_status_overrides(
+        get_teacher_notifications(),
+        get_notification_status_overrides(request, UserRole.TEACHER),
+    )
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
@@ -351,7 +395,10 @@ def notifications_center(request):
     role_profile = getattr(request.user, 'role_profile', None)
     role_name = role_profile.get_role_display() if role_profile else 'Usuario'
     current_role = role_profile.role if role_profile else None
-    base_notifications = get_notifications_for_role(current_role)
+    base_notifications = apply_notification_status_overrides(
+        get_notifications_for_role(current_role),
+        get_notification_status_overrides(request, current_role),
+    )
     notification_items = build_notification_center_items(base_notifications)
     selected_filter = request.GET.get('filter', 'all')
     allowed_filters = {'all', 'unread', 'read'}
@@ -377,12 +424,32 @@ def notification_detail(request, notification_id):
     role_profile = getattr(request.user, 'role_profile', None)
     role_name = role_profile.get_role_display() if role_profile else 'Usuario'
     current_role = role_profile.role if role_profile else None
+    source_filter = request.GET.get('filter', 'all')
+
+    if request.method == 'POST':
+        status_action = request.POST.get('status_action')
+        source_filter = request.POST.get('source_filter', source_filter)
+
+        if status_action == 'mark_unread':
+            save_notification_status_override(request, current_role, notification_id, 'No leida')
+        elif status_action == 'mark_read':
+            save_notification_status_override(request, current_role, notification_id, 'Leida')
+
+        return redirect(f"{reverse('tasks:notification_detail', args=[notification_id])}?filter={source_filter}")
+
+    if request.GET.get('mark_read') == '1':
+        save_notification_status_override(request, current_role, notification_id, 'Leida')
+
     notification = get_notification_by_id(current_role, notification_id)
 
     if notification is None:
         return redirect('tasks:notifications_center')
 
-    notification_items = build_notification_center_items([notification])
+    notification_with_status = apply_notification_status_overrides(
+        [notification],
+        get_notification_status_overrides(request, current_role),
+    )
+    notification_items = build_notification_center_items(notification_with_status)
     notification_item = notification_items[0]
 
     return render(request, 'notification_detail.html', {
@@ -390,4 +457,5 @@ def notification_detail(request, notification_id):
         'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
         'current_role': current_role,
         'notification': notification_item,
+        'source_filter': source_filter if source_filter in {'all', 'unread', 'read'} else 'all',
     })

@@ -88,7 +88,7 @@
                 <div class="notifications-list">
                     {% if mock_notifications %}
                         {% for notification in mock_notifications %}
-                            <a href="{% url 'tasks:notification_detail' notification.id %}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
+                            <a href="{% url 'tasks:notification_detail' notification.id %}?mark_read=1&filter={{ selected_filter }}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
                                 <div class="notification-card__accent"></div>
                                 <div class="notification-card__content">
                                     <div class="notification-card__top">

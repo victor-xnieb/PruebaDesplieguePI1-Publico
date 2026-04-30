@@ -73,6 +73,31 @@
             line-height: 1.65;
         }
 
+        .notification-detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .notification-detail-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 0;
+            background: #101828;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-detail-button--secondary {
+            background: #eef1ff;
+            color: #303d8f;
+        }
+
         .notification-detail-aside {
             display: grid;
             gap: 20px;
@@ -132,7 +157,7 @@
             </div>
         </div>
         <div class="case-header__content">
-            <a class="page-back-link" href="{% url 'tasks:notifications_center' %}">Volver al centro de notificaciones</a>
+            <a class="page-back-link" href="{% url 'tasks:notifications_center' %}?filter={{ source_filter }}">Volver al centro de notificaciones</a>
             <div class="case-header__top case-header__top--stacked">
                 <div>
                     <p class="case-header__eyebrow">Detalle de notificacion</p>
@@ -165,6 +190,16 @@
                 <h2>Accion recomendada</h2>
                 <p>{{ notification.recommended_action }}</p>
             </div>
+
+            <form method="post" class="notification-detail-actions">
+                {% csrf_token %}
+                <input type="hidden" name="source_filter" value="{{ source_filter }}">
+                {% if notification.status == 'Leida' %}
+                    <button type="submit" name="status_action" value="mark_unread" class="notification-detail-button notification-detail-button--secondary">Marcar como no leida</button>
+                {% else %}
+                    <button type="submit" name="status_action" value="mark_read" class="notification-detail-button">Marcar como leida</button>
+                {% endif %}
+            </form>
         </section>
 
         <aside class="notification-detail-aside">
