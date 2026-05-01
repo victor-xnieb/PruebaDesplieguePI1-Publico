@@ -16,6 +16,10 @@ def user_can_access_case_communication(user, academic_case):
     return student_profile is not None and academic_case.student_id == student_profile.id
 
 
+def user_can_manage_academic_comment(user, academic_comment):
+    return user.is_authenticated and academic_comment.author_id == user.id
+
+
 def get_case_communication_context(case_code, user):
     academic_case = get_object_or_404(
         Case.objects.select_related("student", "professor", "student__user").prefetch_related(

@@ -119,6 +119,22 @@
                                     </div>
                                 </div>
                                 <p class="communication-message__body">{{ comment.message }}</p>
+                                {% if comment.author_id == current_user_id %}
+                                    <details class="communication-message__editor" {% if editing_comment_id == comment.id %}open{% endif %}>
+                                        <summary>Editar comentario</summary>
+                                        <form method="post" action="{% url 'tasks:case_academic_communication_edit' case.code comment.id %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <label class="inline-form__field">
+                                                <span>Comentario academico</span>
+                                                <textarea name="comment" rows="4">{% if editing_comment_id == comment.id %}{{ editing_comment_value }}{% else %}{{ comment.message }}{% endif %}</textarea>
+                                            </label>
+                                            {% if editing_comment_id == comment.id and editing_comment_error %}
+                                                <p class="field-error">{{ editing_comment_error }}</p>
+                                            {% endif %}
+                                            <button type="submit" class="button button--ghost">Guardar cambios</button>
+                                        </form>
+                                    </details>
+                                {% endif %}
                             </article>
                         {% endfor %}
                     </div>

@@ -10,6 +10,7 @@ from django.urls import reverse
 from tasks.models import AcademicComment, Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_communication_service import (
     get_case_communication_context,
+    user_can_manage_academic_comment,
 )
 from tasks.services.academic_history_service import get_case_detail_context
 from tasks.services.student_metrics_service import get_student_metrics_context
@@ -133,8 +134,7 @@ def _get_academic_shell_context(request, case_code):
     }
 
 
-@login_required
-def case_academic_communication(request, case_code):
+def _build_case_communication_page_context(request, case_code, **overrides):
     context = get_case_communication_context(case_code, request.user)
     context.update(_get_academic_shell_context(request, case_code))
     context.update(
@@ -143,8 +143,19 @@ def case_academic_communication(request, case_code):
             "back_label": "Volver al detalle academico",
             "validation_error": False,
             "draft_comment": "",
+            "editing_comment_id": None,
+            "editing_comment_error": "",
+            "editing_comment_value": "",
+            "current_user_id": request.user.id,
         }
     )
+    context.update(overrides)
+    return context
+
+
+@login_required
+def case_academic_communication(request, case_code):
+    context = _build_case_communication_page_context(request, case_code)
 
     if request.method == "POST":
         if context["communication_forbidden"]:
@@ -185,6 +196,49 @@ def case_academic_communication(request, case_code):
         context,
         status=403 if context["communication_forbidden"] else 200,
     )
+
+
+@login_required
+def case_academic_communication_edit(request, case_code, comment_id):
+    context = _build_case_communication_page_context(request, case_code)
+    academic_comment = get_object_or_404(
+        AcademicComment.objects.select_related("case"),
+        pk=comment_id,
+        case__code=case_code,
+    )
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("Only POST requests are allowed.")
+
+    if context["communication_forbidden"] or not user_can_manage_academic_comment(
+        request.user, academic_comment
+    ):
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=403,
+        )
+
+    updated_message = request.POST.get("comment", "")
+    academic_comment.message = updated_message
+
+    try:
+        academic_comment.full_clean()
+    except ValidationError as error:
+        context["editing_comment_id"] = academic_comment.id
+        context["editing_comment_error"] = error.message_dict["message"][0]
+        context["editing_comment_value"] = updated_message
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=200,
+        )
+
+    academic_comment.save()
+    messages.success(request, "Comentario academico actualizado correctamente.")
+    return redirect("tasks:case_academic_communication", case_code=case_code)
 
 
 @login_required

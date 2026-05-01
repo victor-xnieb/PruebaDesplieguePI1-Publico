@@ -161,6 +161,57 @@ class AcademicCommunicationViewTestCase(TestCase):
             3,
         )
 
+    def test_author_can_edit_own_comment(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.post(
+            reverse(
+                "tasks:case_academic_communication_edit",
+                args=[self.case.code, self.first_comment.pk],
+            ),
+            {"comment": "Comentario actualizado por el profesor."},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.first_comment.refresh_from_db()
+        self.assertEqual(
+            self.first_comment.message,
+            "Comentario actualizado por el profesor.",
+        )
+        self.assertContains(response, "Comentario academico actualizado correctamente.")
+
+    def test_blank_edit_keeps_user_on_page_and_shows_error(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.post(
+            reverse(
+                "tasks:case_academic_communication_edit",
+                args=[self.case.code, self.first_comment.pk],
+            ),
+            {"comment": "   "},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.first_comment.refresh_from_db()
+        self.assertEqual(self.first_comment.message, "Primera observacion del profesor.")
+        self.assertContains(response, "El comentario academico no puede estar vacio.")
+
+    def test_user_cannot_edit_comment_from_another_author(self):
+        self.client.force_login(self.student_user)
+
+        response = self.client.post(
+            reverse(
+                "tasks:case_academic_communication_edit",
+                args=[self.case.code, self.first_comment.pk],
+            ),
+            {"comment": "Intento de edicion no autorizado."},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.first_comment.refresh_from_db()
+        self.assertEqual(self.first_comment.message, "Primera observacion del profesor.")
+
     def test_blank_comment_keeps_user_on_page_and_shows_validation(self):
         self.client.force_login(self.student_user)
 
