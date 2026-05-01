@@ -181,6 +181,24 @@ class AcademicCommunicationViewTestCase(TestCase):
         )
         self.assertContains(response, "Comentario academico actualizado correctamente.")
 
+    def test_author_can_delete_own_comment(self):
+        self.client.force_login(self.professor)
+
+        response = self.client.post(
+            reverse(
+                "tasks:case_academic_communication_delete",
+                args=[self.case.code, self.first_comment.pk],
+            ),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            AcademicComment.objects.filter(pk=self.first_comment.pk).exists()
+        )
+        self.assertContains(response, "Comentario academico eliminado correctamente.")
+        self.assertContains(response, "1 comentario registrado en el caso.")
+
     def test_blank_edit_keeps_user_on_page_and_shows_error(self):
         self.client.force_login(self.professor)
 
@@ -211,6 +229,21 @@ class AcademicCommunicationViewTestCase(TestCase):
         self.assertEqual(response.status_code, 403)
         self.first_comment.refresh_from_db()
         self.assertEqual(self.first_comment.message, "Primera observacion del profesor.")
+
+    def test_user_cannot_delete_comment_from_another_author(self):
+        self.client.force_login(self.student_user)
+
+        response = self.client.post(
+            reverse(
+                "tasks:case_academic_communication_delete",
+                args=[self.case.code, self.first_comment.pk],
+            ),
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(
+            AcademicComment.objects.filter(pk=self.first_comment.pk).exists()
+        )
 
     def test_blank_comment_keeps_user_on_page_and_shows_validation(self):
         self.client.force_login(self.student_user)

@@ -37,6 +37,7 @@ def get_case_communication_context(case_code, user):
         "case": academic_case,
         "communication_comments": communication_comments,
         "has_communication_comments": bool(communication_comments),
+        "communication_count": len(communication_comments),
         "communication_forbidden": not has_permission,
         "page_title": "Comunicacion academica",
         "communication_description": (

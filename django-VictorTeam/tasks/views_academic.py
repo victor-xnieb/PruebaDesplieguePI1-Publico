@@ -242,6 +242,33 @@ def case_academic_communication_edit(request, case_code, comment_id):
 
 
 @login_required
+def case_academic_communication_delete(request, case_code, comment_id):
+    context = _build_case_communication_page_context(request, case_code)
+    academic_comment = get_object_or_404(
+        AcademicComment.objects.select_related("case"),
+        pk=comment_id,
+        case__code=case_code,
+    )
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("Only POST requests are allowed.")
+
+    if context["communication_forbidden"] or not user_can_manage_academic_comment(
+        request.user, academic_comment
+    ):
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=403,
+        )
+
+    academic_comment.delete()
+    messages.success(request, "Comentario academico eliminado correctamente.")
+    return redirect("tasks:case_academic_communication", case_code=case_code)
+
+
+@login_required
 def case_history_create(request, case_code):
     academic_case = get_object_or_404(Case, code=case_code)
 

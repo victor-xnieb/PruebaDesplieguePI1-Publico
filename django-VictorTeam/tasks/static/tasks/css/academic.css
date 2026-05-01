@@ -664,6 +664,11 @@ body.academic-body {
     width: 100%;
 }
 
+.button--compact {
+    min-height: 42px;
+    padding: 10px 14px;
+}
+
 .button--secondary:hover {
     background: #f5f7fa;
 }
@@ -1026,6 +1031,18 @@ body.academic-body {
     cursor: pointer;
     color: var(--color-brand);
     font-weight: 700;
+}
+
+.communication-message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+.communication-message__delete-form {
+    margin: 0;
 }
 
 .communication-note {
