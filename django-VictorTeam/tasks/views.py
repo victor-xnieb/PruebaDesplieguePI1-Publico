@@ -1,3 +1,4 @@
+
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
@@ -170,7 +171,7 @@ def student_dashboard(request):
     ]
 
     services = [
-        {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
+        {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': reverse('tasks:student_case_panel')},
         {
             'name': 'Obtener metricas academicas',
             'color': '#000000',
