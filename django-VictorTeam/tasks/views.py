@@ -171,7 +171,7 @@ def student_dashboard(request):
     ]
 
     services = [
-        {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': '#'},
+        {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': reverse('tasks:student_case_panel')},
         {
             'name': 'Obtener metricas academicas',
             'color': '#000000',
