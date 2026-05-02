@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de notificacion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/notifications.css' %}">
+    <style>
+        .notification-detail-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(280px, 0.9fr);
+            gap: 24px;
+            padding: 0 32px 32px;
+        }
+
+        .notification-detail-card {
+            display: grid;
+            gap: 24px;
+            border-top: 6px solid var(--color-brand);
+        }
+
+        .notification-detail-card--high {
+            border-top-color: #ff3b3b;
+        }
+
+        .notification-detail-card--warning {
+            border-top-color: #eadb48;
+        }
+
+        .notification-detail-card--brand {
+            border-top-color: #5454e9;
+        }
+
+        .notification-detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .notification-detail-chip {
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: rgba(84, 84, 233, 0.1);
+            color: #2d2d83;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .notification-detail-chip--status {
+            background: rgba(255, 59, 59, 0.1);
+            color: #922020;
+        }
+
+        .notification-detail-section {
+            display: grid;
+            gap: 8px;
+        }
+
+        .notification-detail-section h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .notification-detail-section p {
+            margin: 0;
+            color: #445064;
+            line-height: 1.65;
+        }
+
+        .notification-detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .notification-detail-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 0;
+            background: #101828;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-detail-button--secondary {
+            background: #eef1ff;
+            color: #303d8f;
+        }
+
+        .notification-detail-aside {
+            display: grid;
+            gap: 20px;
+            align-content: start;
+        }
+
+        .notification-detail-aside p {
+            margin: 0;
+            color: #445064;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 960px) {
+            .notification-detail-layout {
+                grid-template-columns: 1fr;
+                padding: 0 20px 24px;
+            }
+        }
+    </style>
+</head>
+<body class="academic-body notifications-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            {% if current_role == 'student' %}
+                <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+                <a href="#">Mis casos</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% elif current_role == 'teacher' %}
+                <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+                <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+                <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% else %}
+                <a href="{% url dashboard_url %}">Menu principal</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% endif %}
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:notifications_center' %}?filter={{ source_filter }}">Volver al centro de notificaciones</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Detalle de notificacion</p>
+                    <h1 class="case-header__dashboard-title">{{ notification.title }}</h1>
+                    <p class="notifications-subtitle">{{ notification.subject }}</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="notification-detail-layout">
+        <section class="panel notification-detail-card notification-detail-card--{{ notification.accent }}">
+            <div class="notification-detail-meta">
+                <span class="notification-detail-chip">{{ notification.category }}</span>
+                <span class="notification-detail-chip notification-detail-chip--status">{{ notification.status }}</span>
+                <span class="notification-card__time">{{ notification.time }}</span>
+            </div>
+
+            <div class="notification-detail-section">
+                <h2>Resumen</h2>
+                <p>{{ notification.description }}</p>
+            </div>
+
+            <div class="notification-detail-section">
+                <h2>Informacion detallada</h2>
+                <p>{{ notification.details }}</p>
+            </div>
+
+            <div class="notification-detail-section">
+                <h2>Accion recomendada</h2>
+                <p>{{ notification.recommended_action }}</p>
+            </div>
+
+            <form method="post" class="notification-detail-actions">
+                {% csrf_token %}
+                <input type="hidden" name="source_filter" value="{{ source_filter }}">
+                {% if notification.status == 'Leida' %}
+                    <button type="submit" name="status_action" value="mark_unread" class="notification-detail-button notification-detail-button--secondary">Marcar como no leida</button>
+                {% else %}
+                    <button type="submit" name="status_action" value="mark_read" class="notification-detail-button">Marcar como leida</button>
+                {% endif %}
+            </form>
+        </section>
+
+        <aside class="notification-detail-aside">
+            <section class="panel support-panel">
+                <p class="support-panel__eyebrow">Estado</p>
+                <h2 class="support-panel__title">Seguimiento sugerido</h2>
+                <p>Usa esta vista para revisar el contexto completo de la alerta antes de volver al menu principal o al centro de notificaciones.</p>
+            </section>
+
+            <section class="panel empty-panel">
+                <p class="support-panel__eyebrow">Navegacion</p>
+                <h2 class="empty-panel__title">Siguientes pasos</h2>
+                <p class="empty-panel__description">Puedes regresar al centro de notificaciones para revisar otras alertas o volver al menu principal segun tu flujo de trabajo.</p>
+            </section>
+        </aside>
+    </main>
+
+    <script>
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

@@ -8,6 +8,201 @@ from .forms import PersonalDataUpdateForm
 from .models import Student, UserRole
 
 
+def get_student_notifications():
+    return [
+        {
+            'id': 1,
+            'title': 'CJ-2026-184',
+            'description': 'El caso CJ-2026-184 requiere una actuacion obligatoria antes del 18 de marzo de 2026',
+            'color': '#ff1515',
+            'generated_at': 'Hoy, 8:30 a. m.',
+            'status': 'No leida',
+            'category': 'Alerta academica',
+            'subject': 'Caso disciplinario prioritario',
+            'details': 'La coordinacion academica marco este caso como prioritario porque la fecha limite de respuesta esta proxima. Debes revisar la documentacion asociada, confirmar el estado actual del seguimiento y registrar una actuacion antes del vencimiento para evitar escalamiento.',
+            'recommended_action': 'Ingresa al caso CJ-2026-184, valida los compromisos pendientes y registra una actualizacion formal hoy mismo.',
+        },
+        {
+            'id': 2,
+            'title': 'Actualizacion requerida en seguimiento academico',
+            'description': 'Tienes una observacion sin atender en tu panel de seguimiento. Es necesario revisarla y dar respuesta cuanto antes para mantener al dia tu proceso y evitar consecuencias academicas.',
+            'color': '#eff043',
+            'generated_at': 'Hoy, 10:15 a. m.',
+            'status': 'No leida',
+            'category': 'Recordatorio',
+            'subject': 'Seguimiento academico pendiente',
+            'details': 'Se detecto una observacion pendiente de respuesta dentro de tu historial academico. La falta de atencion puede retrasar validaciones futuras y afectar el cierre oportuno del seguimiento.',
+            'recommended_action': 'Abre tu panel de seguimiento, revisa la observacion mas reciente y deja una respuesta con el plan de accion correspondiente.',
+        },
+        {
+            'id': 3,
+            'title': 'Nuevo caso asignado',
+            'description': 'Andres, un nuevo caso con codigo FAM-308 se te ha asignado. Revisa tu panel de casos para ver mas informacion sobre el.',
+            'color': '#5b57ec',
+            'generated_at': 'Ayer, 4:40 p. m.',
+            'status': 'Leida',
+            'category': 'Nuevo caso asignado',
+            'subject': 'Asignacion reciente',
+            'details': 'El sistema asigno el caso FAM-308 a tu bandeja para seguimiento inicial. Ya se registraron los datos base del caso y esta disponible para consulta con su historial preliminar.',
+            'recommended_action': 'Consulta la informacion del caso FAM-308 y confirma los siguientes pasos de atencion dentro de tu plan de trabajo.',
+        },
+    ]
+
+
+def get_teacher_notifications():
+    return [
+        {
+            'id': 1,
+            'title': 'Caso proximo a vencer',
+            'description': 'El caso CJ-2026-184 asignado a Andres Zeng tiene una fecha limite dentro de las proximas 24 horas. Revisa el avance del caso y valida si se requiere intervencion o reasignacion.',
+            'color': '#ff1515',
+            'generated_at': 'Hoy, 7:50 a. m.',
+            'status': 'No leida',
+            'category': 'Alerta academica',
+            'subject': 'Vencimiento critico de caso',
+            'details': 'El caso CJ-2026-184 se encuentra dentro de la ventana critica previa al vencimiento y aun presenta actividades abiertas. Como profesor responsable, debes verificar el avance del estudiante y decidir si hace falta una intervencion inmediata.',
+            'recommended_action': 'Revisa el historial del caso, confirma los entregables pendientes y define si mantienes la asignacion o realizas una reasignacion.',
+        },
+        {
+            'id': 2,
+            'title': 'Acumulacion de memos',
+            'description': 'El estudiante Juan Torres alcanzo 3 memos disciplinarios. El sistema genero una alerta de sancion automatica y requiere revision del profesor.',
+            'color': '#ff1515',
+            'generated_at': 'Hoy, 11:05 a. m.',
+            'status': 'No leida',
+            'category': 'Alerta academica',
+            'subject': 'Revision disciplinaria requerida',
+            'details': 'La plataforma detecto que el estudiante Juan Torres supero el umbral configurado de memos disciplinarios. La alerta requiere validacion docente para confirmar si procede una sancion o si se debe complementar el contexto del caso.',
+            'recommended_action': 'Ingresa al expediente disciplinario del estudiante, revisa los memos acumulados y registra una decision o comentario de seguimiento.',
+        },
+        {
+            'id': 3,
+            'title': 'Caso sin actualizacion critica',
+            'description': 'El estudiante Andres Perez no registra movimientos en el caso FAM-308 desde hace 7 dias. Se recomienda revisar el seguimiento para evitar retrasos en el proceso.',
+            'color': '#eff043',
+            'generated_at': 'Ayer, 2:20 p. m.',
+            'status': 'Leida',
+            'category': 'Recordatorio',
+            'subject': 'Seguimiento sin actividad',
+            'details': 'El caso FAM-308 no presenta nuevas acciones registradas desde hace una semana. Aunque aun no esta vencido, el sistema lo destaca para evitar que el seguimiento quede estancado.',
+            'recommended_action': 'Contacta al estudiante responsable, valida el motivo de la inactividad y deja una observacion con la fecha del proximo control.',
+        },
+    ]
+
+
+def get_notifications_for_role(role):
+    if role == UserRole.STUDENT:
+        return get_student_notifications()
+    if role == UserRole.TEACHER:
+        return get_teacher_notifications()
+    return []
+
+
+def get_notification_status_session_key(role, user_id):
+    return f'notification_status::{user_id}::{role}'
+
+
+def get_notification_status_overrides(request, role):
+    if request.user.is_anonymous or not role:
+        return {}
+
+    session_key = get_notification_status_session_key(role, request.user.id)
+    return request.session.get(session_key, {})
+
+
+def save_notification_status_override(request, role, notification_id, status):
+    if request.user.is_anonymous or not role:
+        return
+
+    session_key = get_notification_status_session_key(role, request.user.id)
+    overrides = request.session.get(session_key, {}).copy()
+    overrides[str(notification_id)] = status
+    request.session[session_key] = overrides
+    request.session.modified = True
+
+
+def apply_notification_status_overrides(notifications, overrides):
+    enriched_notifications = []
+
+    for notification in notifications:
+        notification_item = notification.copy()
+        override_status = overrides.get(str(notification_item['id']))
+
+        if override_status in {'Leida', 'No leida'}:
+            notification_item['status'] = override_status
+
+        enriched_notifications.append(notification_item)
+
+    return enriched_notifications
+
+
+def build_notification_center_items(notifications):
+    items = []
+
+    for index, notification in enumerate(notifications):
+        color = notification['color'].lower()
+
+        category = notification.get('category')
+
+        if category == 'Alerta academica':
+            accent = 'high'
+        elif category == 'Recordatorio':
+            accent = 'warning'
+        else:
+            accent = 'brand'
+
+        items.append({
+            'id': notification['id'],
+            'category': category,
+            'title': notification['title'],
+            'description': notification['description'],
+            'time': notification.get('generated_at', f'Notificacion {index + 1}'),
+            'status': notification.get('status', 'No leida' if index < 2 else 'Leida'),
+            'accent': accent,
+            'subject': notification.get('subject', ''),
+            'details': notification.get('details', ''),
+            'recommended_action': notification.get('recommended_action', ''),
+        })
+
+    return items
+
+
+def build_notification_summary_cards(notification_items):
+    counts = {
+        'Alerta academica': 0,
+        'Nuevo caso asignado': 0,
+        'Recordatorio': 0,
+    }
+
+    for item in notification_items:
+        if item['category'] in counts:
+            counts[item['category']] += 1
+
+    return [
+        {'label': 'Alertas academicas', 'count': counts['Alerta academica'], 'tone': 'high'},
+        {'label': 'Casos nuevos', 'count': counts['Nuevo caso asignado'], 'tone': 'brand'},
+        {'label': 'Recordatorios', 'count': counts['Recordatorio'], 'tone': 'warning'},
+    ]
+
+
+def filter_notifications_by_status(notification_items, status_filter):
+    if status_filter == 'unread':
+        return [item for item in notification_items if item['status'] == 'No leida']
+    if status_filter == 'read':
+        return [item for item in notification_items if item['status'] == 'Leida']
+    return notification_items
+
+
+def get_notification_by_id(role, notification_id):
+    notifications = get_notifications_for_role(role)
+
+    for notification in notifications:
+        if notification['id'] == notification_id:
+            return notification
+
+    return None
+
+
 def register_student(request):
     error = None
     form_data = {
@@ -152,23 +347,10 @@ def logout_view(request):
 
 @login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
-    notifications = [
-        {
-            'title': 'CJ-2026-184',
-            'description': 'El caso CJ-2026-184 requiere una actuacion obligatoria antes del 18 de marzo de 2026',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Actualizacion requerida en seguimiento academico',
-            'description': 'Tienes una observacion sin atender en tu panel de seguimiento. Es necesario revisarla y dar respuesta cuanto antes para mantener al dia tu proceso y evitar consecuencias academicas.',
-            'color': '#eff043',
-        },
-        {
-            'title': 'Nuevo caso asignado',
-            'description': 'Andres, un nuevo caso con codigo FAM-308 se te ha asignado. Revisa tu panel de casos para ver mas informacion sobre el.',
-            'color': '#5b57ec',
-        },
-    ]
+    notifications = apply_notification_status_overrides(
+        get_student_notifications(),
+        get_notification_status_overrides(request, UserRole.STUDENT),
+    )
 
     services = [
         {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': reverse('tasks:student_case_panel')},
@@ -190,23 +372,10 @@ def student_dashboard(request):
 
 @login_required(login_url='tasks:role_selection')
 def teacher_dashboard(request):
-    notifications = [
-        {
-            'title': 'Caso proximo a vencer',
-            'description': 'El caso CJ-2026-184 asignado a Andres Zeng tiene una fecha limite dentro de las proximas 24 horas. Revisa el avance del caso y valida si se requiere intervencion o reasignacion.',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Acumulacion de memos',
-            'description': 'El estudiante Juan Torres alcanzo 3 memos disciplinarios. El sistema genero una alerta de sancion automatica y requiere revision del profesor.',
-            'color': '#ff1515',
-        },
-        {
-            'title': 'Caso sin actualizacion critica',
-            'description': 'El estudiante Andres Perez no registra movimientos en el caso FAM-308 desde hace 7 dias. Se recomienda revisar el seguimiento para evitar retrasos en el proceso.',
-            'color': '#eff043',
-        },
-    ]
+    notifications = apply_notification_status_overrides(
+        get_teacher_notifications(),
+        get_notification_status_overrides(request, UserRole.TEACHER),
+    )
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
@@ -219,6 +388,77 @@ def teacher_dashboard(request):
         'notifications': notifications,
         'services': services,
         'role_name': 'Profesor',
+    })
+
+
+@login_required(login_url='tasks:role_selection')
+def notifications_center(request):
+    role_profile = getattr(request.user, 'role_profile', None)
+    role_name = role_profile.get_role_display() if role_profile else 'Usuario'
+    current_role = role_profile.role if role_profile else None
+    base_notifications = apply_notification_status_overrides(
+        get_notifications_for_role(current_role),
+        get_notification_status_overrides(request, current_role),
+    )
+    notification_items = build_notification_center_items(base_notifications)
+    selected_filter = request.GET.get('filter', 'all')
+    allowed_filters = {'all', 'unread', 'read'}
+
+    if selected_filter not in allowed_filters:
+        selected_filter = 'all'
+
+    filtered_notifications = filter_notifications_by_status(notification_items, selected_filter)
+    summary_cards = build_notification_summary_cards(notification_items)
+
+    return render(request, 'notifications_center.html', {
+        'role_name': role_name,
+        'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
+        'current_role': current_role,
+        'mock_notifications': filtered_notifications,
+        'summary_cards': summary_cards,
+        'selected_filter': selected_filter,
+    })
+
+
+@login_required(login_url='tasks:role_selection')
+def notification_detail(request, notification_id):
+    role_profile = getattr(request.user, 'role_profile', None)
+    role_name = role_profile.get_role_display() if role_profile else 'Usuario'
+    current_role = role_profile.role if role_profile else None
+    source_filter = request.GET.get('filter', 'all')
+
+    if request.method == 'POST':
+        status_action = request.POST.get('status_action')
+        source_filter = request.POST.get('source_filter', source_filter)
+
+        if status_action == 'mark_unread':
+            save_notification_status_override(request, current_role, notification_id, 'No leida')
+        elif status_action == 'mark_read':
+            save_notification_status_override(request, current_role, notification_id, 'Leida')
+
+        return redirect(f"{reverse('tasks:notification_detail', args=[notification_id])}?filter={source_filter}")
+
+    if request.GET.get('mark_read') == '1':
+        save_notification_status_override(request, current_role, notification_id, 'Leida')
+
+    notification = get_notification_by_id(current_role, notification_id)
+
+    if notification is None:
+        return redirect('tasks:notifications_center')
+
+    notification_with_status = apply_notification_status_overrides(
+        [notification],
+        get_notification_status_overrides(request, current_role),
+    )
+    notification_items = build_notification_center_items(notification_with_status)
+    notification_item = notification_items[0]
+
+    return render(request, 'notification_detail.html', {
+        'role_name': role_name,
+        'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
+        'current_role': current_role,
+        'notification': notification_item,
+        'source_filter': source_filter if source_filter in {'all', 'unread', 'read'} else 'all',
     })
 
 

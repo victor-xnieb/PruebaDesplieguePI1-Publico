@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de notificaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/notifications.css' %}">
+</head>
+<body class="academic-body notifications-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            {% if current_role == 'student' %}
+                <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
+                <a href="#">Mis casos</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% elif current_role == 'teacher' %}
+                <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
+                <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
+                <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="#">Mi perfil</a>
+                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% else %}
+                <a href="{% url dashboard_url %}">Menu principal</a>
+                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+            {% endif %}
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url dashboard_url %}" onclick="return navigateBack(event);">Volver al menu principal</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Bandeja interna del sistema</p>
+                    <h1 class="case-header__dashboard-title">Centro de notificaciones</h1>
+                    <p class="notifications-subtitle">Consulta alertas academicas, nuevos casos asignados y recordatorios desde una sola vista.</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="notifications-layout">
+        <section class="notifications-summary">
+            {% for card in summary_cards %}
+                <article class="summary-card summary-card--{{ card.tone }}">
+                    <p class="summary-card__label">{{ card.label }}</p>
+                    <p class="summary-card__value">{{ card.count }}</p>
+                </article>
+            {% endfor %}
+        </section>
+
+        <section class="notifications-shell">
+            <div class="panel notifications-panel">
+                <div class="notifications-toolbar">
+                    <div>
+                        <p class="notifications-panel__eyebrow">Vista de diseno</p>
+                        <h2 class="notifications-panel__title">Notificaciones recientes</h2>
+                    </div>
+                    <div class="notifications-filters" aria-label="Filtros de notificaciones">
+                        <a href="{% url 'tasks:notifications_center' %}?filter=all" class="notifications-filter {% if selected_filter == 'all' %}notifications-filter--active{% endif %}">Todas</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=unread" class="notifications-filter {% if selected_filter == 'unread' %}notifications-filter--active{% endif %}">No leidas</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=read" class="notifications-filter {% if selected_filter == 'read' %}notifications-filter--active{% endif %}">Leidas</a>
+                    </div>
+                </div>
+
+                <div class="notifications-list">
+                    {% if mock_notifications %}
+                        {% for notification in mock_notifications %}
+                            <a href="{% url 'tasks:notification_detail' notification.id %}?mark_read=1&filter={{ selected_filter }}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
+                                <div class="notification-card__accent"></div>
+                                <div class="notification-card__content">
+                                    <div class="notification-card__top">
+                                        <div>
+                                            <p class="notification-card__category">{{ notification.category }}</p>
+                                            <h3 class="notification-card__title">{{ notification.title }}</h3>
+                                        </div>
+                                        <span class="notification-status notification-status--{% if notification.status == 'No leida' %}unread{% else %}read{% endif %}">{{ notification.status }}</span>
+                                    </div>
+                                    <p class="notification-card__description">{{ notification.description }}</p>
+                                    <div class="notification-card__footer">
+                                        <span class="notification-card__time">{{ notification.time }}</span>
+                                        <span class="notification-card__action">Ver detalle</span>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <section class="panel empty-panel">
+                            <p class="support-panel__eyebrow">Sin resultados</p>
+                            <h2 class="empty-panel__title">No hay notificaciones para este filtro</h2>
+                            <p class="empty-panel__description">Prueba con otra vista para consultar todas las notificaciones o revisar las pendientes de lectura.</p>
+                        </section>
+                    {% endif %}
+                </div>
+            </div>
+
+            <aside class="notifications-aside">
+                <section class="panel support-panel">
+                    <p class="support-panel__eyebrow">Historial</p>
+                    <h2 class="support-panel__title">Estado esperado de la interfaz</h2>
+                    <ul class="support-list">
+                        <li>Las no leidas destacan con borde, indicador y accion principal.</li>
+                        <li>Las leidas permanecen visibles con menor contraste visual.</li>
+                        <li>La vista esta preparada para filtros y agrupacion por tipo.</li>
+                    </ul>
+                </section>
+
+                <section class="panel empty-panel">
+                    <p class="support-panel__eyebrow">Estado vacio</p>
+                    <h2 class="empty-panel__title">Sin notificaciones disponibles</h2>
+                    <p class="empty-panel__description">Este bloque sirve como referencia visual para el escenario donde el usuario no tiene alertas, casos nuevos ni recordatorios pendientes.</p>
+                </section>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

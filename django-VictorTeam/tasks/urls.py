@@ -11,6 +11,8 @@ urlpatterns = [
     path("access/success/", views.access_success, name="access_success"),
     path("dashboard/student/", views.student_dashboard, name="student_dashboard"),
     path("dashboard/teacher/", views.teacher_dashboard, name="teacher_dashboard"),
+    path("notifications/", views.notifications_center, name="notifications_center"),
+    path("notifications/<int:notification_id>/", views.notification_detail, name="notification_detail"),
     path("users/", views.user_directory, name="user_directory"),
     path(
         "users/<int:user_id>/personal-data/",
