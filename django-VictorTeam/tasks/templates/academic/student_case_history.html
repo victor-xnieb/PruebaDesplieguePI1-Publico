@@ -41,10 +41,13 @@
                     <p class="case-header__eyebrow">Historial academico del caso</p>
                     <h1 class="case-header__code">{{ case.code }}</h1>
                 </div>
-                <div class="case-header__chips">
-                    <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
-                    <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
-                </div>
+            <div class="case-header__chips">
+                <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
+                <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
+                <a href="{% url 'tasks:case_reassignment' case.code %}" class="button button--secondary">
+                Reasignar caso
+                 </a>
+            </div>
             </div>
             <h2 class="case-header__title">{{ case.title }}</h2>
             <div class="case-header__meta">
