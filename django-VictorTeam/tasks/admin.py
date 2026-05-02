@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Case, CaseHistoryEntry, CaseMetricScore, Student
+from .models import AcademicAlert, Case, CaseHistoryEntry, CaseMetricScore, Student
 from .models import UserRole
 
 
@@ -52,3 +52,18 @@ class CaseMetricScoreAdmin(admin.ModelAdmin):
     list_display = ("case", "category", "score", "updated_by", "updated_at")
     list_filter = ("category", "updated_at")
     search_fields = ("case__code",)
+
+
+@admin.register(AcademicAlert)
+class AcademicAlertAdmin(admin.ModelAdmin):
+    list_display = (
+        "case",
+        "recipient",
+        "alert_type",
+        "attention_level",
+        "due_date_snapshot",
+        "is_active",
+        "created_at",
+    )
+    list_filter = ("alert_type", "attention_level", "is_active", "due_date_snapshot")
+    search_fields = ("case__code", "case__title", "recipient__username", "message")

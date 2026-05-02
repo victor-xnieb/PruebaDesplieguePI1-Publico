@@ -14,6 +14,10 @@ from tasks.services.academic_communication_service import (
     user_can_manage_academic_comment,
 )
 from tasks.services.academic_history_service import get_case_detail_context
+from tasks.services.academic_alert_service import (
+    get_active_alerts_for_user,
+    validate_deadline_alerts,
+)
 from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
 from tasks.services.case_reassignment_service import (get_case_reassignment_context,
@@ -71,6 +75,33 @@ def student_academic_metrics(request, student_id=None):
     )
     context["role_name"] = "Estudiante"
     return render(request, "academic/student_metrics.html", context)
+
+
+@login_required(login_url="tasks:role_selection")
+def academic_alerts(request):
+    role_profile = getattr(request.user, "role_profile", None)
+    role_name = role_profile.get_role_display() if role_profile else "Usuario"
+    dashboard_url_name = "tasks:access_success"
+
+    if role_profile:
+        if role_profile.role == UserRole.STUDENT:
+            dashboard_url_name = "tasks:student_dashboard"
+        elif role_profile.role == UserRole.TEACHER:
+            dashboard_url_name = "tasks:teacher_dashboard"
+
+    validate_deadline_alerts()
+    alerts = list(get_active_alerts_for_user(request.user))
+
+    return render(
+        request,
+        "academic/academic_alerts.html",
+        {
+            "alerts": alerts,
+            "dashboard_title": "Alertas academicas",
+            "role_name": role_name,
+            "dashboard_url_name": dashboard_url_name,
+        },
+    )
 
 
 @login_required(login_url="tasks:role_selection")
