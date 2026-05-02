@@ -1,0 +1,176 @@
+{% load tasks_extras %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | {{ case.code }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            {% for item in menu_items %}
+                <a href="{{ item.href }}">{{ item.label }}</a>
+            {% endfor %}
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+    <header class="case-header">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{{ back_url }}" onclick="return navigateBack(event);">{{ back_label }}</a>
+            <div class="case-header__top">
+                <div>
+                    <p class="case-header__eyebrow">Seguimiento academico del caso</p>
+                    <h1 class="case-header__dashboard-title">{{ page_title }}</h1>
+                </div>
+                <div class="case-header__aside">
+                    <div class="case-header__chips">
+                        <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
+                        <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
+                    </div>
+                    <div class="case-header__actions">
+                        <a class="button button--secondary" href="{% url 'tasks:case_detail' case.code %}">Ver historial del caso</a>
+                    </div>
+                </div>
+            </div>
+            <h2 class="case-header__title">{{ case.title }}</h2>
+            <p class="case-header__supporting-text">{{ communication_description }}</p>
+            <div class="case-header__meta">
+                <div class="meta-card">
+                    <span class="meta-card__label">Caso</span>
+                    <span class="meta-card__value">{{ case.code }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Estudiante</span>
+                    <span class="meta-card__value">{{ case.student.name }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Profesor responsable</span>
+                    <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Area juridica</span>
+                    <span class="meta-card__value">{{ case.legal_area }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="case-layout communication-layout">
+        {% if communication_forbidden %}
+            <section class="panel panel--description panel--communication-single">
+                <div class="panel__header">
+                    <h2 class="panel__title">Permisos insuficientes</h2>
+                    <span class="panel__subtitle">Acceso restringido a participantes autorizados del seguimiento academico.</span>
+                </div>
+                <div class="permission-state permission-state--detailed">
+                    <p class="permission-state__eyebrow">Acceso denegado</p>
+                    <h3 class="permission-state__title">No tienes permisos suficientes para acceder a esta comunicacion academica.</h3>
+                    <p class="permission-state__text">Esta seccion esta reservada para el profesor responsable y el estudiante vinculado al caso.</p>
+                </div>
+            </section>
+        {% else %}
+            <section class="panel panel--timeline panel--communication-history">
+                <div class="panel__header">
+                    <h2 class="panel__title">Historial de comentarios</h2>
+                    <span class="panel__subtitle">Los comentarios aparecen en orden cronologico y quedan asociados al seguimiento academico del caso.</span>
+                </div>
+
+                {% if has_communication_comments %}
+                    <div class="communication-thread">
+                        {% for comment in communication_comments %}
+                            <article class="communication-message communication-message--{{ comment.role_key }}">
+                                <div class="communication-message__meta">
+                                    <div>
+                                        <span class="communication-message__role communication-message__role--{{ comment.role_key }}">{{ comment.role }}</span>
+                                        <h3 class="communication-message__author">{{ comment.author }}</h3>
+                                    </div>
+                                    <time class="communication-message__time">{{ comment.timestamp }}</time>
+                                </div>
+                                <p class="communication-message__body">{{ comment.body }}</p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state empty-state--prominent empty-state--communication">
+                        <p class="empty-state__title">Aun no hay comentarios academicos registrados.</p>
+                        <p class="empty-state__text">Cuando profesor o estudiante compartan observaciones sobre este caso, apareceran aqui con autor y fecha de registro.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="panel panel--metrics panel--communication-compose">
+                <div class="panel__header">
+                    <h2 class="panel__title">Redactar comentario</h2>
+                    <span class="panel__subtitle">Espacio para observaciones, sugerencias y retroalimentacion del proceso academico.</span>
+                </div>
+
+                <div class="communication-note">
+                    <p class="communication-note__title">Asociacion al caso</p>
+                    <p class="communication-note__text">Cada comentario quedara vinculado al caso y al seguimiento academico para mantener una comunicacion organizada.</p>
+                </div>
+
+                <form class="composer-form" action="#" method="get">
+                    <label class="composer-form__field">
+                        <span>Comentario academico</span>
+                        <textarea
+                            name="comment"
+                            rows="8"
+                            placeholder="Escribe aqui una observacion o sugerencia academica para este caso."
+                            {% if validation_error %}aria-invalid="true"{% endif %}
+                            class="composer-form__textarea{% if validation_error %} composer-form__textarea--error{% endif %}"
+                        >{{ draft_comment }}</textarea>
+                    </label>
+
+                    {% if validation_error %}
+                        <p class="field-error">El comentario no puede enviarse vacio. Agrega una observacion antes de continuar.</p>
+                    {% else %}
+                        <p class="field-help">El historial mostrara quien escribio cada comentario y el momento del registro.</p>
+                    {% endif %}
+
+                    <button type="button" class="button button--full-width">Enviar comentario</button>
+                </form>
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>

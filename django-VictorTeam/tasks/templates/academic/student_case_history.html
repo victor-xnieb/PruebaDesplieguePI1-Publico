@@ -33,40 +33,43 @@
                 <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
             </div>
         </div>
-       <div class="case-header__content">
-    <a class="page-back-link" href="{% url 'tasks:professor_dashboard' %}" onclick="return navigateBack(event);">Volver al panel academico</a>
-    {% if case %}
-    <div class="case-header__top">
-        <div>
-            <p class="case-header__eyebrow">Historial academico del caso</p>
-            <h1 class="case-header__code">{{ case.code }}</h1>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{% url 'tasks:professor_dashboard' %}" onclick="return navigateBack(event);">Volver al panel academico</a>
+            <div class="case-header__top">
+                <div>
+                    <p class="case-header__eyebrow">Historial academico del caso</p>
+                    <h1 class="case-header__code">{{ case.code }}</h1>
+                </div>
+                <div class="case-header__aside">
+                    <div class="case-header__chips">
+                        <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
+                        <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
+                    </div>
+                    <div class="case-header__actions">
+                        <a class="button button--secondary" href="{% url 'tasks:case_academic_communication' case.code %}">Comunicacion academica</a>
+                    </div>
+                </div>
+            </div>
+            <h2 class="case-header__title">{{ case.title }}</h2>
+            <div class="case-header__meta">
+                <div class="meta-card">
+                    <span class="meta-card__label">Estudiante</span>
+                    <span class="meta-card__value">{{ case.student.name }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Profesor responsable</span>
+                    <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Fecha limite</span>
+                    <span class="meta-card__value">{{ case.due_date|date:"d/m/Y" }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-card__label">Area juridica</span>
+                    <span class="meta-card__value">{{ case.legal_area }}</span>
+                </div>
+            </div>
         </div>
-        <div class="case-header__chips">
-            <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
-            <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
-        </div>
-    </div>
-    <h2 class="case-header__title">{{ case.title }}</h2>
-    <div class="case-header__meta">
-        <div class="meta-card">
-            <span class="meta-card__label">Estudiante</span>
-            <span class="meta-card__value">{{ case.student.name }}</span>
-        </div>
-        <div class="meta-card">
-            <span class="meta-card__label">Profesor responsable</span>
-            <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
-        </div>
-        <div class="meta-card">
-            <span class="meta-card__label">Fecha limite</span>
-            <span class="meta-card__value">{{ case.due_date|date:"d/m/Y" }}</span>
-        </div>
-        <div class="meta-card">
-            <span class="meta-card__label">Area juridica</span>
-            <span class="meta-card__value">{{ case.legal_area }}</span>
-        </div>
-    </div>
-    {% endif %}
-</div>
     </header>
 
     <main class="case-layout">

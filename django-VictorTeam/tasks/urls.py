@@ -40,6 +40,11 @@ urlpatterns = [
     ),
     path("cases/<str:case_code>/", views_academic.case_detail, name="case_detail"),
     path(
+        "cases/<str:case_code>/communication/",
+        views_academic.case_academic_communication,
+        name="case_academic_communication",
+    ),
+    path(
         "cases/<str:case_code>/history/create/",
         views_academic.case_history_create,
         name="case_history_create",

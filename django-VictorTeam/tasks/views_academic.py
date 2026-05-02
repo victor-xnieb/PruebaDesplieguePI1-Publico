@@ -3,6 +3,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.core.exceptions import ValidationError
 
 from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
@@ -13,6 +14,40 @@ from tasks.services.case_reassignment_service import (get_case_reassignment_cont
     reassign_case,
 )
 from tasks.services.student_case_panel_service import get_student_case_panel_context
+
+
+ACADEMIC_COMMUNICATION_PREVIEW = [
+    {
+        "author": "Laura Medina",
+        "role": "Profesor",
+        "role_key": "teacher",
+        "timestamp": "15/04/2026 08:10 a. m.",
+        "body": (
+            "Revisa la linea argumentativa del escrito. El sustento juridico va bien,"
+            " pero hace falta precisar mejor el hecho generador del conflicto."
+        ),
+    },
+    {
+        "author": "Valentina Rojas",
+        "role": "Estudiante",
+        "role_key": "student",
+        "timestamp": "15/04/2026 11:42 a. m.",
+        "body": (
+            "Ajuste la descripcion de los hechos y agregue la cronologia del caso."
+            " Tambien incluire soporte documental en la siguiente revision."
+        ),
+    },
+    {
+        "author": "Laura Medina",
+        "role": "Profesor",
+        "role_key": "teacher",
+        "timestamp": "16/04/2026 09:05 a. m.",
+        "body": (
+            "Perfecto. Para la siguiente entrega, incorpora una recomendacion"
+            " concreta sobre la via procesal mas adecuada y deja trazabilidad del avance."
+        ),
+    },
+]
 
 
 @login_required
@@ -86,6 +121,104 @@ def case_detail(request, case_code):
 
     context = get_case_detail_context(case_code)
     return render(request, "academic/student_case_history.html", context)
+
+
+def _get_academic_shell_context(request, case_code):
+    role_value = getattr(getattr(request.user, "role_profile", None), "role", None)
+
+    if role_value == UserRole.STUDENT:
+        return {
+            "role_name": "Estudiante",
+            "menu_items": [
+                {
+                    "label": "Menu principal",
+                    "href": reverse("tasks:student_dashboard"),
+                },
+                {
+                    "label": "Metricas academicas",
+                    "href": reverse("tasks:student_academic_metrics"),
+                },
+                {
+                    "label": "Detalle del caso",
+                    "href": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
+                },
+                {
+                    "label": "Cerrar sesion",
+                    "href": reverse("tasks:role_selection"),
+                },
+            ],
+        }
+
+    if role_value == UserRole.TEACHER:
+        return {
+            "role_name": "Profesor",
+            "menu_items": [
+                {
+                    "label": "Menu principal",
+                    "href": reverse("tasks:teacher_dashboard"),
+                },
+                {
+                    "label": "Panel academico",
+                    "href": reverse("tasks:professor_dashboard"),
+                },
+                {
+                    "label": "Detalle del caso",
+                    "href": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
+                },
+                {
+                    "label": "Cerrar sesion",
+                    "href": reverse("tasks:role_selection"),
+                },
+            ],
+        }
+
+    return {
+        "role_name": "Usuario",
+        "menu_items": [
+            {
+                "label": "Cerrar sesion",
+                "href": reverse("tasks:role_selection"),
+            }
+        ],
+    }
+
+
+@login_required
+def case_academic_communication(request, case_code):
+    context = get_case_detail_context(case_code)
+    preview_state = request.GET.get("state", "").strip().lower()
+    role_value = getattr(getattr(request.user, "role_profile", None), "role", None)
+    has_permission = role_value in {UserRole.STUDENT, UserRole.TEACHER}
+    is_forbidden_state = preview_state == "forbidden" or not has_permission
+
+    communication_comments = list(ACADEMIC_COMMUNICATION_PREVIEW)
+    if preview_state == "empty":
+        communication_comments = []
+
+    context.update(_get_academic_shell_context(request, case_code))
+    context.update(
+        {
+            "page_title": "Comunicacion academica",
+            "back_url": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
+            "back_label": "Volver al detalle academico",
+            "communication_description": (
+                "Observaciones, sugerencias y comentarios asociados al seguimiento"
+                " academico del caso."
+            ),
+            "communication_comments": communication_comments,
+            "has_communication_comments": bool(communication_comments),
+            "communication_forbidden": is_forbidden_state,
+            "validation_error": preview_state == "invalid" and not is_forbidden_state,
+            "draft_comment": "   " if preview_state == "invalid" else "",
+        }
+    )
+
+    return render(
+        request,
+        "academic/case_academic_communication.html",
+        context,
+        status=403 if is_forbidden_state else 200,
+    )
 
 
 def _render_case_forbidden(request):
