@@ -32,4 +32,5 @@ def get_case_detail_context(case_code):
         "metrics_by_category": metrics_by_category,
         "metric_categories": CaseMetricScore.Category,
         "metric_rows": metric_rows,
+        "academic_comments_count": academic_case.academic_comments.count(),
     }

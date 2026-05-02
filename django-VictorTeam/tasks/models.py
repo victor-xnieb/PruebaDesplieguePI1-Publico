@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -160,3 +161,56 @@ class CaseMetricScore(models.Model):
 
     def __str__(self):
         return f"{self.case.code} - {self.get_category_display()}"
+
+
+class AcademicComment(models.Model):
+    case = models.ForeignKey(
+        Case,
+        on_delete=models.CASCADE,
+        related_name="academic_comments",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="academic_comments",
+    )
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    @property
+    def author_display_name(self):
+        return self.author.get_full_name() or self.author.username
+
+    @property
+    def author_role_key(self):
+        role_value = getattr(getattr(self.author, "role_profile", None), "role", "")
+        if role_value == UserRole.TEACHER:
+            return "teacher"
+        return "student"
+
+    @property
+    def author_role_label(self):
+        if self.author_role_key == "teacher":
+            return "Profesor"
+        return "Estudiante"
+
+    @property
+    def was_edited(self):
+        return self.updated_at > self.created_at
+
+    def clean(self):
+        if not self.message or not self.message.strip():
+            raise ValidationError(
+                {"message": "El comentario academico no puede estar vacio."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.message = self.message.strip()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.case.code} - comentario {self.pk or 'nuevo'}"

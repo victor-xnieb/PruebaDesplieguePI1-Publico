@@ -74,6 +74,14 @@
     </header>
 
     <main class="case-layout communication-layout">
+        {% if messages %}
+            <section class="panel panel--description panel--communication-single">
+                {% for message in messages %}
+                    <p class="flash-message flash-message--{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+
         {% if communication_forbidden %}
             <section class="panel panel--description panel--communication-single">
                 <div class="panel__header">
@@ -90,21 +98,49 @@
             <section class="panel panel--timeline panel--communication-history">
                 <div class="panel__header">
                     <h2 class="panel__title">Historial de comentarios</h2>
-                    <span class="panel__subtitle">Los comentarios aparecen en orden cronologico y quedan asociados al seguimiento academico del caso.</span>
+                    <span class="panel__subtitle">{{ communication_count }} comentario{{ communication_count|pluralize:"s" }} registrado{{ communication_count|pluralize:"s" }} en el caso.</span>
                 </div>
 
                 {% if has_communication_comments %}
                     <div class="communication-thread">
                         {% for comment in communication_comments %}
-                            <article class="communication-message communication-message--{{ comment.role_key }}">
+                            <article class="communication-message communication-message--{{ comment.author_role_key }}">
                                 <div class="communication-message__meta">
                                     <div>
-                                        <span class="communication-message__role communication-message__role--{{ comment.role_key }}">{{ comment.role }}</span>
-                                        <h3 class="communication-message__author">{{ comment.author }}</h3>
+                                        <span class="communication-message__role communication-message__role--{{ comment.author_role_key }}">{{ comment.author_role_label }}</span>
+                                        <h3 class="communication-message__author">{{ comment.author_display_name }}</h3>
                                     </div>
-                                    <time class="communication-message__time">{{ comment.timestamp }}</time>
+                                    <div class="communication-message__timestamps">
+                                        <time class="communication-message__time">{{ comment.created_at|date:"d/m/Y" }}</time>
+                                        <span class="communication-message__time-detail">{{ comment.created_at|date:"g:i a" }}</span>
+                                        {% if comment.was_edited %}
+                                            <span class="communication-message__edited">Editado</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
-                                <p class="communication-message__body">{{ comment.body }}</p>
+                                <p class="communication-message__body">{{ comment.message }}</p>
+                                {% if comment.author_id == current_user_id %}
+                                    <div class="communication-message__actions">
+                                        <details class="communication-message__editor" {% if editing_comment_id == comment.id %}open{% endif %}>
+                                            <summary>Editar comentario</summary>
+                                            <form method="post" action="{% url 'tasks:case_academic_communication_edit' case.code comment.id %}" class="inline-form">
+                                                {% csrf_token %}
+                                                <label class="inline-form__field">
+                                                    <span>Comentario academico</span>
+                                                    <textarea name="comment" rows="4">{% if editing_comment_id == comment.id %}{{ editing_comment_value }}{% else %}{{ comment.message }}{% endif %}</textarea>
+                                                </label>
+                                                {% if editing_comment_id == comment.id and editing_comment_error %}
+                                                    <p class="field-error">{{ editing_comment_error }}</p>
+                                                {% endif %}
+                                                <button type="submit" class="button button--ghost">Guardar cambios</button>
+                                            </form>
+                                        </details>
+                                        <form method="post" action="{% url 'tasks:case_academic_communication_delete' case.code comment.id %}" class="communication-message__delete-form" onsubmit="return window.confirm('¿Deseas eliminar este comentario academico?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="button button--secondary button--compact">Eliminar comentario</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
                             </article>
                         {% endfor %}
                     </div>
@@ -127,7 +163,8 @@
                     <p class="communication-note__text">Cada comentario quedara vinculado al caso y al seguimiento academico para mantener una comunicacion organizada.</p>
                 </div>
 
-                <form class="composer-form" action="#" method="get">
+                <form class="composer-form" method="post">
+                    {% csrf_token %}
                     <label class="composer-form__field">
                         <span>Comentario academico</span>
                         <textarea
@@ -140,12 +177,12 @@
                     </label>
 
                     {% if validation_error %}
-                        <p class="field-error">El comentario no puede enviarse vacio. Agrega una observacion antes de continuar.</p>
+                        <p class="field-error">{{ validation_message|default:"El comentario no puede enviarse vacio. Agrega una observacion antes de continuar." }}</p>
                     {% else %}
                         <p class="field-help">El historial mostrara quien escribio cada comentario y el momento del registro.</p>
                     {% endif %}
 
-                    <button type="button" class="button button--full-width">Enviar comentario</button>
+                    <button type="submit" class="button button--full-width">Enviar comentario</button>
                 </form>
             </section>
         {% endif %}

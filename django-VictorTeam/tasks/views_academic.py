@@ -1,12 +1,18 @@
 """Academic case views."""
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.core.exceptions import ValidationError
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, UserRole
+from tasks.models import AcademicComment, Case, CaseHistoryEntry, CaseMetricScore, UserRole
+from tasks.services.academic_communication_service import (
+    get_case_communication_context,
+    user_can_manage_academic_comment,
+)
 from tasks.services.academic_history_service import get_case_detail_context
 from tasks.services.student_metrics_service import get_student_metrics_context
 from tasks.services.teacher_dashboard_service import get_professor_dashboard_context
@@ -14,40 +20,6 @@ from tasks.services.case_reassignment_service import (get_case_reassignment_cont
     reassign_case,
 )
 from tasks.services.student_case_panel_service import get_student_case_panel_context
-
-
-ACADEMIC_COMMUNICATION_PREVIEW = [
-    {
-        "author": "Laura Medina",
-        "role": "Profesor",
-        "role_key": "teacher",
-        "timestamp": "15/04/2026 08:10 a. m.",
-        "body": (
-            "Revisa la linea argumentativa del escrito. El sustento juridico va bien,"
-            " pero hace falta precisar mejor el hecho generador del conflicto."
-        ),
-    },
-    {
-        "author": "Valentina Rojas",
-        "role": "Estudiante",
-        "role_key": "student",
-        "timestamp": "15/04/2026 11:42 a. m.",
-        "body": (
-            "Ajuste la descripcion de los hechos y agregue la cronologia del caso."
-            " Tambien incluire soporte documental en la siguiente revision."
-        ),
-    },
-    {
-        "author": "Laura Medina",
-        "role": "Profesor",
-        "role_key": "teacher",
-        "timestamp": "16/04/2026 09:05 a. m.",
-        "body": (
-            "Perfecto. Para la siguiente entrega, incorpora una recomendacion"
-            " concreta sobre la via procesal mas adecuada y deja trazabilidad del avance."
-        ),
-    },
-]
 
 
 @login_required
@@ -183,41 +155,67 @@ def _get_academic_shell_context(request, case_code):
     }
 
 
-@login_required
-def case_academic_communication(request, case_code):
-    context = get_case_detail_context(case_code)
-    preview_state = request.GET.get("state", "").strip().lower()
-    role_value = getattr(getattr(request.user, "role_profile", None), "role", None)
-    has_permission = role_value in {UserRole.STUDENT, UserRole.TEACHER}
-    is_forbidden_state = preview_state == "forbidden" or not has_permission
-
-    communication_comments = list(ACADEMIC_COMMUNICATION_PREVIEW)
-    if preview_state == "empty":
-        communication_comments = []
-
+def _build_case_communication_page_context(request, case_code, **overrides):
+    context = get_case_communication_context(case_code, request.user)
     context.update(_get_academic_shell_context(request, case_code))
     context.update(
         {
-            "page_title": "Comunicacion academica",
             "back_url": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
             "back_label": "Volver al detalle academico",
-            "communication_description": (
-                "Observaciones, sugerencias y comentarios asociados al seguimiento"
-                " academico del caso."
-            ),
-            "communication_comments": communication_comments,
-            "has_communication_comments": bool(communication_comments),
-            "communication_forbidden": is_forbidden_state,
-            "validation_error": preview_state == "invalid" and not is_forbidden_state,
-            "draft_comment": "   " if preview_state == "invalid" else "",
+            "validation_error": False,
+            "draft_comment": "",
+            "editing_comment_id": None,
+            "editing_comment_error": "",
+            "editing_comment_value": "",
+            "current_user_id": request.user.id,
         }
     )
+    context.update(overrides)
+    return context
+
+
+@login_required
+def case_academic_communication(request, case_code):
+    context = _build_case_communication_page_context(request, case_code)
+
+    if request.method == "POST":
+        if context["communication_forbidden"]:
+            return render(
+                request,
+                "academic/case_academic_communication.html",
+                context,
+                status=403,
+            )
+
+        draft_comment = request.POST.get("comment", "")
+        new_comment = AcademicComment(
+            case=context["case"],
+            author=request.user,
+            message=draft_comment,
+        )
+
+        try:
+            new_comment.full_clean()
+        except ValidationError as error:
+            context["validation_error"] = True
+            context["draft_comment"] = draft_comment
+            context["validation_message"] = error.message_dict["message"][0]
+            return render(
+                request,
+                "academic/case_academic_communication.html",
+                context,
+                status=200,
+            )
+
+        new_comment.save()
+        messages.success(request, "Comentario academico enviado correctamente.")
+        return redirect("tasks:case_academic_communication", case_code=case_code)
 
     return render(
         request,
         "academic/case_academic_communication.html",
         context,
-        status=403 if is_forbidden_state else 200,
+        status=403 if context["communication_forbidden"] else 200,
     )
 
 
@@ -232,6 +230,76 @@ def _render_case_forbidden(request):
         },
         status=403,
     )
+
+
+@login_required
+def case_academic_communication_edit(request, case_code, comment_id):
+    context = _build_case_communication_page_context(request, case_code)
+    academic_comment = get_object_or_404(
+        AcademicComment.objects.select_related("case"),
+        pk=comment_id,
+        case__code=case_code,
+    )
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("Only POST requests are allowed.")
+
+    if context["communication_forbidden"] or not user_can_manage_academic_comment(
+        request.user, academic_comment
+    ):
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=403,
+        )
+
+    updated_message = request.POST.get("comment", "")
+    academic_comment.message = updated_message
+
+    try:
+        academic_comment.full_clean()
+    except ValidationError as error:
+        context["editing_comment_id"] = academic_comment.id
+        context["editing_comment_error"] = error.message_dict["message"][0]
+        context["editing_comment_value"] = updated_message
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=200,
+        )
+
+    academic_comment.save()
+    messages.success(request, "Comentario academico actualizado correctamente.")
+    return redirect("tasks:case_academic_communication", case_code=case_code)
+
+
+@login_required
+def case_academic_communication_delete(request, case_code, comment_id):
+    context = _build_case_communication_page_context(request, case_code)
+    academic_comment = get_object_or_404(
+        AcademicComment.objects.select_related("case"),
+        pk=comment_id,
+        case__code=case_code,
+    )
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("Only POST requests are allowed.")
+
+    if context["communication_forbidden"] or not user_can_manage_academic_comment(
+        request.user, academic_comment
+    ):
+        return render(
+            request,
+            "academic/case_academic_communication.html",
+            context,
+            status=403,
+        )
+
+    academic_comment.delete()
+    messages.success(request, "Comentario academico eliminado correctamente.")
+    return redirect("tasks:case_academic_communication", case_code=case_code)
 
 
 @login_required

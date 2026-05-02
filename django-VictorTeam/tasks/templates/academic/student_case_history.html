@@ -46,7 +46,7 @@
                         <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
                     </div>
                     <div class="case-header__actions">
-                        <a class="button button--secondary" href="{% url 'tasks:case_academic_communication' case.code %}">Comunicacion academica</a>
+                        <a class="button button--secondary" href="{% url 'tasks:case_academic_communication' case.code %}">Comunicacion academica ({{ academic_comments_count }})</a>
                     </div>
                 </div>
             </div>

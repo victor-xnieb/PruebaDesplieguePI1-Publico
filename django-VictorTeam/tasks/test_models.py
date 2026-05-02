@@ -6,7 +6,7 @@ from django.db import IntegrityError
 from django.test import TestCase
 from django.utils import timezone
 
-from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student
+from tasks.models import AcademicComment, Case, CaseHistoryEntry, CaseMetricScore, Student
 
 
 class AcademicModelsTestCase(TestCase):
@@ -90,3 +90,37 @@ class AcademicModelsTestCase(TestCase):
                 score=4.2,
                 updated_by=self.professor,
             )
+
+    def test_academic_comments_are_sorted_from_oldest_to_newest(self):
+        first_comment = AcademicComment.objects.create(
+            case=self.case,
+            author=self.professor,
+            message="Primer comentario del caso.",
+        )
+        second_comment = AcademicComment.objects.create(
+            case=self.case,
+            author=self.professor,
+            message="Segundo comentario del caso.",
+        )
+
+        AcademicComment.objects.filter(pk=first_comment.pk).update(
+            created_at=timezone.now() - timedelta(days=2)
+        )
+        AcademicComment.objects.filter(pk=second_comment.pk).update(
+            created_at=timezone.now() - timedelta(days=1)
+        )
+
+        comments = list(AcademicComment.objects.filter(case=self.case))
+
+        self.assertEqual(comments[0].pk, first_comment.pk)
+        self.assertEqual(comments[1].pk, second_comment.pk)
+
+    def test_academic_comment_rejects_blank_messages(self):
+        comment = AcademicComment(
+            case=self.case,
+            author=self.professor,
+            message="   ",
+        )
+
+        with self.assertRaises(ValidationError):
+            comment.full_clean()
