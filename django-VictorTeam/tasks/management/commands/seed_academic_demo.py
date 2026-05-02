@@ -19,4 +19,5 @@ class Command(BaseCommand):
             self.stdout.write(f"Case detail URL: /cases/{academic_case.code}/")
         self.stdout.write("Professor dashboard URL: /professor/dashboard/")
         self.stdout.write("Student metrics URL: /students/metrics/")
+        self.stdout.write("Case notifications URL: /academic/notifications/")
         self.stdout.write("Academic alerts URL: /academic/alerts/")

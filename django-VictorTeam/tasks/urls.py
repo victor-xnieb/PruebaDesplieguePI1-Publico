@@ -42,6 +42,11 @@ urlpatterns = [
         name="student_academic_metrics_detail",
     ),
     path(
+        "academic/notifications/",
+        views_academic.case_assignment_notifications,
+        name="case_assignment_notifications",
+    ),
+    path(
         "academic/alerts/",
         views_academic.academic_alerts,
         name="academic_alerts",

@@ -6,6 +6,9 @@ from django.urls import reverse
 
 from .forms import PersonalDataUpdateForm
 from .models import Student, UserRole
+from .services.case_assignment_notification_service import (
+    get_dashboard_case_notification_cards,
+)
 
 
 def get_student_notifications():
@@ -347,6 +350,7 @@ def logout_view(request):
 
 @login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
+    notifications = get_dashboard_case_notification_cards(request.user)
     notifications = apply_notification_status_overrides(
         get_student_notifications(),
         get_notification_status_overrides(request, UserRole.STUDENT),
@@ -376,6 +380,7 @@ def teacher_dashboard(request):
         get_teacher_notifications(),
         get_notification_status_overrides(request, UserRole.TEACHER),
     )
+    notifications = get_dashboard_case_notification_cards(request.user)
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},

@@ -801,6 +801,91 @@ body.academic-body {
     padding: 22px;
 }
 
+.assignment-notifications {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.assignment-notification-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+    gap: 18px;
+    border: 1px solid var(--color-border);
+    border-left-width: 12px;
+    background: #ffffff;
+    padding: 20px;
+}
+
+.assignment-notification-card--assigned {
+    border-left-color: var(--color-status-progress);
+}
+
+.assignment-notification-card--reassigned {
+    border-left-color: var(--color-brand);
+}
+
+.assignment-notification-card__content {
+    min-width: 0;
+}
+
+.assignment-notification-card__type {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--color-brand);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.assignment-notification-card__title {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-text);
+}
+
+.assignment-notification-card__message {
+    margin: 0 0 12px;
+    color: #232a38;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.assignment-notification-card__meta {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.assignment-notification-card__case {
+    border: 1px solid var(--color-border);
+    background: #f8f9fc;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.assignment-notification-card__case span {
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.assignment-notification-card__case strong {
+    color: var(--color-text);
+    font-size: 20px;
+    font-weight: 800;
+}
+
 .alerts-list {
     display: flex;
     flex-direction: column;
@@ -1280,6 +1365,10 @@ body.academic-body {
 
     .student-metrics-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .assignment-notification-card {
+        grid-template-columns: 1fr;
     }
 
     .alert-card {
