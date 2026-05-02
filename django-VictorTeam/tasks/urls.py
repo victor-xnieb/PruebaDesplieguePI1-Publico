@@ -11,6 +11,7 @@ urlpatterns = [
     path("access/success/", views.access_success, name="access_success"),
     path("dashboard/student/", views.student_dashboard, name="student_dashboard"),
     path("dashboard/teacher/", views.teacher_dashboard, name="teacher_dashboard"),
+    path("users/", views.user_directory, name="user_directory"),
     path(
         "users/<int:user_id>/personal-data/",
         views.personal_data_update_view,

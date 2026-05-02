@@ -136,9 +136,29 @@ def ensure_academic_demo_data(force_refresh=False):
     student_user = _ensure_user(
         "estudiante_demo",
         {
-            "first_name": "Estudiante",
-            "last_name": "Demo",
+            "first_name": "Maria",
+            "last_name": "Perez",
             "email": "estudiante.demo@icesi.edu.co",
+        },
+        role=UserRole.STUDENT,
+        force_refresh=force_refresh,
+    )
+    second_student_user = _ensure_user(
+        "estudiante_segundo",
+        {
+            "first_name": "Santiago",
+            "last_name": "Rojas",
+            "email": "santiago.rojas@icesi.edu.co",
+        },
+        role=UserRole.STUDENT,
+        force_refresh=force_refresh,
+    )
+    third_student_user = _ensure_user(
+        "estudiante_tercero",
+        {
+            "first_name": "Luisa",
+            "last_name": "Torres",
+            "email": "luisa.torres@icesi.edu.co",
         },
         role=UserRole.STUDENT,
         force_refresh=force_refresh,
@@ -150,18 +170,42 @@ def ensure_academic_demo_data(force_refresh=False):
             "code": "2026003",
             "program": "Derecho",
             "academic_load": 18,
+            "first_name": "Maria",
+            "last_name": "Perez",
+            "email": "estudiante.demo@icesi.edu.co",
+            "phone_number": "3001234567",
+            "address": "Calle 21 # 14-33",
+            "city": "Cali",
+            "eps": "Sura",
+            "emergency_contact": "Ana Perez - 3151237788",
         },
         {
             "name": "Santiago Rojas",
             "code": "2026004",
             "program": "Derecho",
             "academic_load": 17,
+            "first_name": "Santiago",
+            "last_name": "Rojas",
+            "email": "santiago.rojas@icesi.edu.co",
+            "phone_number": "3017778899",
+            "address": "Carrera 8 # 44-20",
+            "city": "Cali",
+            "eps": "Coomeva",
+            "emergency_contact": "Rosa Rojas - 3208879911",
         },
         {
             "name": "Luisa Torres",
             "code": "2026005",
             "program": "Derecho",
             "academic_load": 16,
+            "first_name": "Luisa",
+            "last_name": "Torres",
+            "email": "luisa.torres@icesi.edu.co",
+            "phone_number": "3174560987",
+            "address": "Avenida 5N # 18-11",
+            "city": "Cali",
+            "eps": "Sanitas",
+            "emergency_contact": "Carlos Torres - 3111002244",
         },
     ]
 
@@ -173,6 +217,12 @@ def ensure_academic_demo_data(force_refresh=False):
     if force_refresh or students["2026003"].user_id is None:
         students["2026003"].user = student_user
         students["2026003"].save(update_fields=["user"])
+    if force_refresh or students["2026004"].user_id is None:
+        students["2026004"].user = second_student_user
+        students["2026004"].save(update_fields=["user"])
+    if force_refresh or students["2026005"].user_id is None:
+        students["2026005"].user = third_student_user
+        students["2026005"].save(update_fields=["user"])
 
     today = timezone.localdate()
     cases_data = [
@@ -300,5 +350,6 @@ def ensure_academic_demo_data(force_refresh=False):
         "professor": professor,
         "second_professor": second_professor,
         "student_user": student_user,
+        "student_users": [student_user, second_student_user, third_student_user],
         "cases": created_cases,
     }

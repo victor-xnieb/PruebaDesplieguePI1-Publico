@@ -1,10 +1,10 @@
-
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from .forms import PersonalDataUpdateForm
 from .models import Student, UserRole
 
 
@@ -222,58 +222,173 @@ def teacher_dashboard(request):
     })
 
 
-def personal_data_update_view(request, user_id):
-    state = request.GET.get("state", "default")
-    user_context = {
-        "id": user_id,
-        "username": "maria.lopez",
-        "full_name": "Maria Fernanda Lopez",
-        "role": "Estudiante",
-        "document": "CC 1143890021",
-        "status": "Activo",
-        "created_at": "18/02/2026",
-    }
-    form_data = {
-        "first_name": "Maria Fernanda",
-        "last_name": "Lopez Riascos",
-        "email": "maria.lopez@icesi.edu.co",
-        "phone_number": "3004567812",
-        "address": "Calle 10 # 27-45, Cali",
-        "city": "Cali",
-        "eps": "Sura",
-        "emergency_contact": "Ana Lopez - 3115552211",
-    }
-    errors = {}
-    success_message = ""
-    is_denied = state == "denied"
+def _get_role_profile(user):
+    return getattr(user, "role_profile", None)
 
-    if state == "invalid":
-        form_data.update(
-            {
-                "email": "maria.lopez@",
-                "phone_number": "30A45",
-                "address": "",
-            }
-        )
-        errors = {
-            "email": "Ingresa un correo electronico valido.",
-            "phone_number": "Ingresa un numero de telefono valido de solo digitos.",
-            "address": "La direccion es obligatoria para actualizar los datos.",
-        }
-    elif state == "success":
-        success_message = "Los datos personales del usuario fueron actualizados correctamente."
 
+def _is_user_management_authorized(user):
+    role_profile = _get_role_profile(user)
+    return role_profile is not None and role_profile.role in {UserRole.ADMIN, UserRole.TEACHER}
+
+
+def _can_edit_target_user(request_user, target_user):
+    role_profile = _get_role_profile(request_user)
+    if role_profile is None:
+        return False
+    if role_profile.role == UserRole.ADMIN:
+        return True
+    if role_profile.role == UserRole.TEACHER:
+        return hasattr(target_user, "student_profile")
+    return False
+
+
+def _build_user_context(target_user):
+    role_profile = getattr(target_user, "role_profile", None)
+    student_profile = getattr(target_user, "student_profile", None)
+    full_name = (
+        f"{target_user.first_name} {target_user.last_name}".strip()
+        or getattr(student_profile, "name", "")
+        or target_user.username
+    )
+
+    return {
+        "id": target_user.id,
+        "username": target_user.username,
+        "full_name": full_name,
+        "role": role_profile.get_role_display() if role_profile else "Sin rol",
+        "document": student_profile.code if student_profile else f"Usuario {target_user.username}",
+        "status": "Activo" if target_user.is_active else "Inactivo",
+        "created_at": target_user.date_joined.strftime("%d/%m/%Y"),
+        "student_profile": student_profile,
+    }
+
+
+def _render_user_management_denied(request, target_user=None, status=403):
+    user_context = _build_user_context(target_user) if target_user else None
     return render(
         request,
         "user_personal_data_update.html",
         {
             "page_title": "Actualizacion de datos personales",
-            "state": state,
-            "is_denied": is_denied,
-            "success_message": success_message,
-            "errors": errors,
+            "is_denied": True,
+            "success_message": "",
+            "form": None,
             "user_context": user_context,
-            "form_data": form_data,
+            "allowed_roles_note": "",
+            "back_url": reverse("tasks:teacher_dashboard"),
+            "back_label": "Volver al menu principal",
+        },
+        status=status,
+    )
+
+
+@login_required(login_url="tasks:role_selection")
+def user_directory(request):
+    if not _is_user_management_authorized(request.user):
+        return render(
+            request,
+            "user_directory.html",
+            {
+                "page_title": "Gestion de usuarios",
+                "is_denied": True,
+                "permission_error": "No tienes permisos suficientes para gestionar usuarios.",
+                "users": [],
+                "role_name": "Consulta",
+                "back_url": reverse("tasks:role_selection"),
+                "back_label": "Volver al inicio",
+            },
+            status=403,
+        )
+
+    role_profile = _get_role_profile(request.user)
+    users = (
+        get_user_model()
+        .objects.select_related("role_profile", "student_profile")
+        .order_by("first_name", "last_name", "username")
+    )
+
+    if role_profile.role == UserRole.TEACHER:
+        users = users.filter(role_profile__role=UserRole.STUDENT, student_profile__isnull=False)
+
+    users_context = []
+    for target_user in users:
+        target_context = _build_user_context(target_user)
+        student_profile = target_context["student_profile"]
+        users_context.append(
+            {
+                "id": target_user.id,
+                "username": target_user.username,
+                "full_name": target_context["full_name"],
+                "role": target_context["role"],
+                "status": target_context["status"],
+                "document": target_context["document"],
+                "program": student_profile.program if student_profile else "N/A",
+                "email": target_user.email,
+            }
+        )
+
+    return render(
+        request,
+        "user_directory.html",
+        {
+            "page_title": "Gestion de usuarios",
+            "is_denied": False,
+            "permission_error": "",
+            "users": users_context,
+            "role_name": "Administrador" if role_profile.role == UserRole.ADMIN else "Profesor",
+            "back_url": reverse("tasks:teacher_dashboard")
+            if role_profile.role == UserRole.TEACHER
+            else reverse("tasks:role_selection"),
+            "back_label": "Volver al menu principal"
+            if role_profile.role == UserRole.TEACHER
+            else "Volver al inicio",
+        },
+    )
+
+
+@login_required(login_url="tasks:role_selection")
+def personal_data_update_view(request, user_id):
+    target_user = get_object_or_404(
+        get_user_model().objects.select_related("role_profile", "student_profile"),
+        pk=user_id,
+    )
+
+    if not _can_edit_target_user(request.user, target_user):
+        return _render_user_management_denied(request, target_user=target_user, status=403)
+
+    student_profile = getattr(target_user, "student_profile", None)
+    if request.method == "POST":
+        form = PersonalDataUpdateForm(
+            request.POST,
+            target_user=target_user,
+            student_profile=student_profile,
+        )
+        if form.is_valid():
+            form.save()
+            return redirect(f"{reverse('tasks:personal_data_update', args=[target_user.id])}?updated=1")
+    else:
+        form = PersonalDataUpdateForm(
+            target_user=target_user,
+            student_profile=student_profile,
+        )
+
+    role_profile = _get_role_profile(request.user)
+    return render(
+        request,
+        "user_personal_data_update.html",
+        {
+            "page_title": "Actualizacion de datos personales",
+            "is_denied": False,
+            "success_message": (
+                "Los datos personales del usuario fueron actualizados correctamente."
+                if request.GET.get("updated") == "1"
+                else ""
+            ),
+            "form": form,
+            "user_context": _build_user_context(target_user),
             "allowed_roles_note": "Puedes editar unicamente la informacion de contacto y ubicacion del usuario.",
+            "back_url": reverse("tasks:user_directory"),
+            "back_label": "Volver al directorio de usuarios",
+            "role_name": "Administrador" if role_profile and role_profile.role == UserRole.ADMIN else "Profesor",
         },
     )
