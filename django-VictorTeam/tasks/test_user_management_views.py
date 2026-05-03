@@ -59,9 +59,120 @@ class UserManagementViewsTestCase(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Gestion de usuarios")
+        self.assertContains(response, reverse("tasks:internal_user_register"))
         self.assertContains(response, self.student_user.username)
         self.assertContains(response, self.teacher_user.username)
         self.assertContains(response, reverse("tasks:personal_data_update", args=[self.student_user.id]))
+
+    def test_admin_can_register_internal_user_with_role(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(
+            reverse("tasks:internal_user_register"),
+            {
+                "username": "coordinador.hu11",
+                "first_name": "Laura",
+                "last_name": "Mejia",
+                "email": "laura.mejia@icesi.edu.co",
+                "role": UserRole.TEACHER,
+                "password": "clave123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        created_user = get_user_model().objects.get(username="coordinador.hu11")
+        self.assertEqual(created_user.email, "laura.mejia@icesi.edu.co")
+        self.assertTrue(created_user.is_staff)
+        self.assertEqual(created_user.role_profile.role, UserRole.TEACHER)
+        self.assertContains(response, "fue creado correctamente")
+
+    def test_internal_user_registration_requires_mandatory_fields(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(reverse("tasks:internal_user_register"), {})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Este campo es obligatorio.")
+        self.assertFalse(get_user_model().objects.filter(username="").exists())
+
+    def test_internal_user_registration_rejects_duplicate_username(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(
+            reverse("tasks:internal_user_register"),
+            {
+                "username": self.teacher_user.username,
+                "first_name": "Pedro",
+                "last_name": "Torres",
+                "email": "pedro.torres@icesi.edu.co",
+                "role": UserRole.TEACHER,
+                "password": "clave123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Ya existe un usuario registrado con ese correo o identificador.",
+        )
+        self.assertFalse(
+            get_user_model().objects.filter(email="pedro.torres@icesi.edu.co").exists()
+        )
+
+    def test_internal_user_registration_rejects_duplicate_email(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(
+            reverse("tasks:internal_user_register"),
+            {
+                "username": "nuevo.hu11",
+                "first_name": "Pedro",
+                "last_name": "Torres",
+                "email": self.teacher_user.email,
+                "role": UserRole.TEACHER,
+                "password": "clave123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Ya existe un usuario registrado con ese correo o identificador.",
+        )
+        self.assertFalse(get_user_model().objects.filter(username="nuevo.hu11").exists())
+
+    def test_internal_user_registration_rejects_invalid_role(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(
+            reverse("tasks:internal_user_register"),
+            {
+                "username": "estudiante.interno",
+                "first_name": "Ana",
+                "last_name": "Lopez",
+                "email": "ana.lopez@icesi.edu.co",
+                "role": UserRole.STUDENT,
+                "password": "clave123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Selecciona un rol valido.")
+        self.assertFalse(
+            get_user_model().objects.filter(username="estudiante.interno").exists()
+        )
+
+    def test_teacher_cannot_register_internal_users(self):
+        self.client.force_login(self.teacher_user)
+
+        response = self.client.get(reverse("tasks:internal_user_register"))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(
+            response,
+            "No tienes permisos suficientes para registrar usuarios internos.",
+            status_code=403,
+        )
 
     def test_teacher_directory_only_lists_student_profiles(self):
         self.client.force_login(self.teacher_user)

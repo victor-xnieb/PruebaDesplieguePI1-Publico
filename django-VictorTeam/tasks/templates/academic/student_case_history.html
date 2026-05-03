@@ -12,12 +12,11 @@
 </head>
 <body class="academic-body">
     <aside id="academic-sidebar" class="academic-sidebar">
-        <h2 class="academic-sidebar__title">Profesor</h2>
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
         <nav class="academic-sidebar__nav">
-            <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
-            <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
-            <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
-            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            {% for item in menu_items %}
+                <a href="{{ item.href }}">{{ item.label }}</a>
+            {% endfor %}
         </nav>
     </aside>
     <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
@@ -34,43 +33,49 @@
             </div>
         </div>
         <div class="case-header__content">
-            <a class="page-back-link" href="{% url 'tasks:professor_dashboard' %}" onclick="return navigateBack(event);">Volver al panel academico</a>
+            <a class="page-back-link" href="{{ back_url }}" onclick="return navigateBack(event);">{{ back_label }}</a>
             <div class="case-header__top">
                 <div>
                     <p class="case-header__eyebrow">Historial academico del caso</p>
-                    <h1 class="case-header__code">{{ case.code }}</h1>
+                    <h1 class="case-header__code">{% if case %}{{ case.code }}{% else %}Acceso restringido{% endif %}</h1>
                 </div>
-        <div class="case-header__chips">
-            <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
-            <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
-            <a href="{% url 'tasks:case_reassignment' case.code %}" class="button button--secondary">
-                Reasignar caso
-            </a>
-            <a href="{% url 'tasks:case_academic_communication' case.code %}" class="button button--secondary">
-                Comunicacion academica ({{ case.history_entries.count }})
-            </a>
+                {% if case %}
+                    <div class="case-header__chips">
+                        <span class="chip {{ case.priority|priority_class }}">{{ case.get_priority_display }}</span>
+                        <span class="chip {{ case.status|status_class }}">{{ case.get_status_display }}</span>
+                        {% if can_manage_case %}
+                            <a href="{% url 'tasks:case_reassignment' case.code %}" class="button button--secondary">
+                                Reasignar caso
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'tasks:case_academic_communication' case.code %}" class="button button--secondary">
+                            Comunicacion academica ({{ academic_comments_count }})
+                        </a>
+                    </div>
+                {% endif %}
             </div>
             </div>
-            </div>
-            <h2 class="case-header__title">{{ case.title }}</h2>
-            <div class="case-header__meta">
-                <div class="meta-card">
-                    <span class="meta-card__label">Estudiante</span>
-                    <span class="meta-card__value">{{ case.student.name }}</span>
+            {% if case %}
+                <h2 class="case-header__title">{{ case.title }}</h2>
+                <div class="case-header__meta">
+                    <div class="meta-card">
+                        <span class="meta-card__label">Estudiante</span>
+                        <span class="meta-card__value">{{ case.student.name }}</span>
+                    </div>
+                    <div class="meta-card">
+                        <span class="meta-card__label">Profesor responsable</span>
+                        <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
+                    </div>
+                    <div class="meta-card">
+                        <span class="meta-card__label">Fecha limite</span>
+                        <span class="meta-card__value">{{ case.due_date|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="meta-card">
+                        <span class="meta-card__label">Area juridica</span>
+                        <span class="meta-card__value">{{ case.legal_area }}</span>
+                    </div>
                 </div>
-                <div class="meta-card">
-                    <span class="meta-card__label">Profesor responsable</span>
-                    <span class="meta-card__value">{{ case.professor.get_full_name|default:case.professor.username }}</span>
-                </div>
-                <div class="meta-card">
-                    <span class="meta-card__label">Fecha limite</span>
-                    <span class="meta-card__value">{{ case.due_date|date:"d/m/Y" }}</span>
-                </div>
-                <div class="meta-card">
-                    <span class="meta-card__label">Area juridica</span>
-                    <span class="meta-card__value">{{ case.legal_area }}</span>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </header>
 
@@ -96,25 +101,27 @@
                 <span class="panel__subtitle">Eventos cronologicos y retroalimentacion del profesor</span>
             </div>
 
-            <details class="create-event">
-                <summary class="button button--primary">Agregar nuevo evento</summary>
-                <form method="post" action="{% url 'tasks:case_history_create' case.code %}" class="inline-form inline-form--create">
-                    {% csrf_token %}
-                    <label class="inline-form__field">
-                        <span>Tipo de evento</span>
-                        <select name="entry_type" required>
-                            {% for type_value, type_label in history_entries.model.EntryType.choices %}
-                                <option value="{{ type_value }}">{{ type_label }}</option>
-                            {% endfor %}
-                        </select>
-                    </label>
-                    <label class="inline-form__field">
-                        <span>Descripcion</span>
-                        <textarea name="description" rows="4" placeholder="Describe el avance, la revision o la retroalimentacion." required></textarea>
-                    </label>
-                    <button type="submit" class="button button--ghost">Guardar evento</button>
-                </form>
-            </details>
+            {% if can_manage_case %}
+                <details class="create-event">
+                    <summary class="button button--primary">Agregar nuevo evento</summary>
+                    <form method="post" action="{% url 'tasks:case_history_create' case.code %}" class="inline-form inline-form--create">
+                        {% csrf_token %}
+                        <label class="inline-form__field">
+                            <span>Tipo de evento</span>
+                            <select name="entry_type" required>
+                                {% for type_value, type_label in history_entries.model.EntryType.choices %}
+                                    <option value="{{ type_value }}">{{ type_label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="inline-form__field">
+                            <span>Descripcion</span>
+                            <textarea name="description" rows="4" placeholder="Describe el avance, la revision o la retroalimentacion." required></textarea>
+                        </label>
+                        <button type="submit" class="button button--ghost">Guardar evento</button>
+                    </form>
+                </details>
+            {% endif %}
 
             <div class="timeline">
                 {% for entry in history_entries %}
@@ -124,25 +131,27 @@
                             <div class="timeline-item__type">{{ entry.get_entry_type_display }}</div>
                             <p class="timeline-item__description">{{ entry.description }}</p>
 
-                            <details class="timeline-item__editor">
-                                <summary>Editar evento</summary>
-                                <form method="post" action="{% url 'tasks:case_history_edit' case.code entry.id %}" class="inline-form">
-                                    {% csrf_token %}
-                                    <label class="inline-form__field">
-                                        <span>Tipo</span>
-                                        <select name="entry_type">
-                                            {% for type_value, type_label in entry.EntryType.choices %}
-                                                <option value="{{ type_value }}" {% if entry.entry_type == type_value %}selected{% endif %}>{{ type_label }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </label>
-                                    <label class="inline-form__field">
-                                        <span>Descripcion</span>
-                                        <textarea name="description" rows="3">{{ entry.description }}</textarea>
-                                    </label>
-                                    <button type="submit" class="button button--ghost">Guardar cambios</button>
-                                </form>
-                            </details>
+                            {% if can_manage_case %}
+                                <details class="timeline-item__editor">
+                                    <summary>Editar evento</summary>
+                                    <form method="post" action="{% url 'tasks:case_history_edit' case.code entry.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <label class="inline-form__field">
+                                            <span>Tipo</span>
+                                            <select name="entry_type">
+                                                {% for type_value, type_label in entry.EntryType.choices %}
+                                                    <option value="{{ type_value }}" {% if entry.entry_type == type_value %}selected{% endif %}>{{ type_label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </label>
+                                        <label class="inline-form__field">
+                                            <span>Descripcion</span>
+                                            <textarea name="description" rows="3">{{ entry.description }}</textarea>
+                                        </label>
+                                        <button type="submit" class="button button--ghost">Guardar cambios</button>
+                                    </form>
+                                </details>
+                            {% endif %}
                         </div>
                     </article>
                 {% empty %}
@@ -162,15 +171,19 @@
                     <div class="metric-row">
                         <span class="metric-row__label">{{ row.label }}</span>
 
-                        {% if row.metric %}
+                        {% if row.metric and can_manage_case %}
                             <form method="post" action="{% url 'tasks:case_metric_update' case.code row.metric.id %}" class="metric-form metric-form--{{ row.metric.score|score_bucket }}" data-auto-save="true">
                                 {% csrf_token %}
                                 <input type="number" name="score" min="0" max="5" step="0.1" value="{{ row.metric.score }}" class="metric-form__input metric-form__input--{{ row.metric.score|score_bucket }}">
                                 <span class="metric-form__message" aria-live="polite"></span>
                             </form>
+                        {% elif row.metric %}
+                            <div class="metric-form metric-form--{{ row.metric.score|score_bucket }}">
+                                <span>{{ row.metric.score|floatformat:1 }}</span>
+                            </div>
                         {% else %}
                             <div class="metric-form metric-form--empty">
-                                <span>No editable aun</span>
+                                <span>Sin registro</span>
                             </div>
                         {% endif %}
                     </div>

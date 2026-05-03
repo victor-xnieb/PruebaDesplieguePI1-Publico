@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.core.exceptions import ValidationError
 
 from tasks.models import AcademicComment, Case, CaseHistoryEntry, CaseMetricScore, UserRole
 from tasks.services.academic_communication_service import (
@@ -134,10 +133,9 @@ def academic_alerts(request):
 
 @login_required(login_url="tasks:role_selection")
 def case_detail(request, case_code):
-    role_profile = getattr(request.user, "role_profile", None)
     student_profile = getattr(request.user, "student_profile", None)
 
-    if role_profile is not None and role_profile.role == UserRole.STUDENT:
+    if _user_is_student(request.user):
         if student_profile is None:
             return _render_case_forbidden(request)
 
@@ -151,13 +149,26 @@ def case_detail(request, case_code):
             return _render_case_forbidden(request)
 
     context = get_case_detail_context(case_code)
+    context.update(_get_case_detail_shell_context(request))
     return render(request, "academic/student_case_history.html", context)
 
 
-def _get_academic_shell_context(request, case_code):
-    role_value = getattr(getattr(request.user, "role_profile", None), "role", None)
+def _user_is_teacher(user):
+    role_value = getattr(getattr(user, "role_profile", None), "role", None)
+    if role_value is None:
+        return not hasattr(user, "student_profile")
+    return role_value == UserRole.TEACHER
 
+
+def _user_is_student(user):
+    role_value = getattr(getattr(user, "role_profile", None), "role", None)
     if role_value == UserRole.STUDENT:
+        return True
+    return hasattr(user, "student_profile")
+
+
+def _get_case_detail_shell_context(request):
+    if _user_is_student(request.user):
         return {
             "role_name": "Estudiante",
             "menu_items": [
@@ -166,21 +177,28 @@ def _get_academic_shell_context(request, case_code):
                     "href": reverse("tasks:student_dashboard"),
                 },
                 {
+                    "label": "Mis casos",
+                    "href": reverse("tasks:student_case_panel"),
+                },
+                {
                     "label": "Metricas academicas",
                     "href": reverse("tasks:student_academic_metrics"),
                 },
                 {
-                    "label": "Detalle del caso",
-                    "href": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
+                    "label": "Centro de notificaciones",
+                    "href": reverse("tasks:notifications_center"),
                 },
                 {
                     "label": "Cerrar sesion",
-                    "href": reverse("tasks:role_selection"),
+                    "href": reverse("tasks:logout"),
                 },
             ],
+            "back_url": reverse("tasks:student_case_panel"),
+            "back_label": "Volver a mis casos",
+            "can_manage_case": False,
         }
 
-    if role_value == UserRole.TEACHER:
+    if _user_is_teacher(request.user):
         return {
             "role_name": "Profesor",
             "menu_items": [
@@ -193,14 +211,25 @@ def _get_academic_shell_context(request, case_code):
                     "href": reverse("tasks:professor_dashboard"),
                 },
                 {
-                    "label": "Detalle del caso",
-                    "href": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
+                    "label": "Registrar estudiante",
+                    "href": reverse("tasks:register_student"),
+                },
+                {
+                    "label": "Centro de notificaciones",
+                    "href": reverse("tasks:notifications_center"),
+                },
+                {
+                    "label": "Gestion de usuarios",
+                    "href": reverse("tasks:user_directory"),
                 },
                 {
                     "label": "Cerrar sesion",
-                    "href": reverse("tasks:role_selection"),
+                    "href": reverse("tasks:logout"),
                 },
             ],
+            "back_url": reverse("tasks:professor_dashboard"),
+            "back_label": "Volver al panel academico",
+            "can_manage_case": True,
         }
 
     return {
@@ -208,15 +237,18 @@ def _get_academic_shell_context(request, case_code):
         "menu_items": [
             {
                 "label": "Cerrar sesion",
-                "href": reverse("tasks:role_selection"),
+                "href": reverse("tasks:logout"),
             }
         ],
+        "back_url": reverse("tasks:role_selection"),
+        "back_label": "Volver al inicio",
+        "can_manage_case": False,
     }
 
 
 def _build_case_communication_page_context(request, case_code, **overrides):
     context = get_case_communication_context(case_code, request.user)
-    context.update(_get_academic_shell_context(request, case_code))
+    context.update(_get_case_detail_shell_context(request))
     context.update(
         {
             "back_url": reverse("tasks:case_detail", kwargs={"case_code": case_code}),
@@ -279,10 +311,14 @@ def case_academic_communication(request, case_code):
 
 
 def _render_case_forbidden(request):
+    context = _get_case_detail_shell_context(request)
+    context["case"] = None
+    context["academic_comments_count"] = 0
     return render(
         request,
         "academic/student_case_history.html",
         {
+            **context,
             "permission_error": (
                 "No tienes permisos suficientes para acceder a este caso."
             ),
@@ -363,6 +399,9 @@ def case_academic_communication_delete(request, case_code, comment_id):
 
 @login_required
 def case_history_create(request, case_code):
+    if not _user_is_teacher(request.user):
+        return _render_case_forbidden(request)
+
     academic_case = get_object_or_404(Case, code=case_code)
 
     if request.method != "POST":
@@ -382,6 +421,9 @@ def case_history_create(request, case_code):
 
 @login_required
 def case_history_edit(request, case_code, entry_id):
+    if not _user_is_teacher(request.user):
+        return _render_case_forbidden(request)
+
     history_entry = get_object_or_404(
         CaseHistoryEntry.objects.select_related("case"),
         pk=entry_id,
@@ -402,6 +444,9 @@ def case_history_edit(request, case_code, entry_id):
 
 @login_required
 def case_metric_update(request, case_code, metric_id):
+    if not _user_is_teacher(request.user):
+        return _render_case_forbidden(request)
+
     metric_score = get_object_or_404(
         CaseMetricScore.objects.select_related("case"),
         pk=metric_id,

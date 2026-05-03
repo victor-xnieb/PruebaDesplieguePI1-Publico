@@ -124,20 +124,24 @@
         <nav class="academic-sidebar__nav">
             {% if current_role == 'student' %}
                 <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
-                <a href="#">Mis casos</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:student_case_panel' %}">Mis casos</a>
+                <a href="{% url 'tasks:case_assignment_notifications' %}">Casos asignados</a>
+                <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="#">Mi perfil</a>
-                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% elif current_role == 'teacher' %}
                 <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
                 <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
                 <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:case_assignment_notifications' %}">Casos asignados</a>
+                <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="#">Mi perfil</a>
-                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% else %}
                 <a href="{% url dashboard_url %}">Menu principal</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% endif %}
         </nav>
@@ -172,7 +176,7 @@
         <section class="panel notification-detail-card notification-detail-card--{{ notification.accent }}">
             <div class="notification-detail-meta">
                 <span class="notification-detail-chip">{{ notification.category }}</span>
-                <span class="notification-detail-chip notification-detail-chip--status">{{ notification.status }}</span>
+                <span class="notification-detail-chip notification-detail-chip--status">{{ notification.badge }}</span>
                 <span class="notification-card__time">{{ notification.time }}</span>
             </div>
 
@@ -191,28 +195,23 @@
                 <p>{{ notification.recommended_action }}</p>
             </div>
 
-            <form method="post" class="notification-detail-actions">
-                {% csrf_token %}
-                <input type="hidden" name="source_filter" value="{{ source_filter }}">
-                {% if notification.status == 'Leida' %}
-                    <button type="submit" name="status_action" value="mark_unread" class="notification-detail-button notification-detail-button--secondary">Marcar como no leida</button>
-                {% else %}
-                    <button type="submit" name="status_action" value="mark_read" class="notification-detail-button">Marcar como leida</button>
-                {% endif %}
-            </form>
+            <div class="notification-detail-actions">
+                <a href="{{ notification.related_case_url }}" class="notification-detail-button">Ver caso relacionado</a>
+                <a href="{{ notification.secondary_url }}" class="notification-detail-button notification-detail-button--secondary">{{ notification.secondary_label }}</a>
+            </div>
         </section>
 
         <aside class="notification-detail-aside">
             <section class="panel support-panel">
                 <p class="support-panel__eyebrow">Estado</p>
                 <h2 class="support-panel__title">Seguimiento sugerido</h2>
-                <p>Usa esta vista para revisar el contexto completo de la alerta antes de volver al menu principal o al centro de notificaciones.</p>
+                <p>Usa esta vista para revisar el contexto completo de la novedad antes de volver al centro de notificaciones o al detalle del caso.</p>
             </section>
 
             <section class="panel empty-panel">
                 <p class="support-panel__eyebrow">Navegacion</p>
                 <h2 class="empty-panel__title">Siguientes pasos</h2>
-                <p class="empty-panel__description">Puedes regresar al centro de notificaciones para revisar otras alertas o volver al menu principal segun tu flujo de trabajo.</p>
+                <p class="empty-panel__description">Puedes regresar al centro de notificaciones, abrir la bandeja especializada o continuar al caso relacionado segun tu flujo de trabajo.</p>
             </section>
         </aside>
     </main>

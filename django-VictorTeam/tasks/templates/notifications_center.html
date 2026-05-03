@@ -17,20 +17,24 @@
         <nav class="academic-sidebar__nav">
             {% if current_role == 'student' %}
                 <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
-                <a href="#">Mis casos</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:student_case_panel' %}">Mis casos</a>
+                <a href="{% url 'tasks:case_assignment_notifications' %}">Casos asignados</a>
+                <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="#">Mi perfil</a>
-                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% elif current_role == 'teacher' %}
                 <a href="{% url 'tasks:teacher_dashboard' %}">Menu principal</a>
                 <a href="{% url 'tasks:professor_dashboard' %}">Panel academico</a>
                 <a href="{% url 'tasks:register_student' %}">Registrar estudiante</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:case_assignment_notifications' %}">Casos asignados</a>
+                <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="#">Mi perfil</a>
-                <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+                <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% else %}
                 <a href="{% url dashboard_url %}">Menu principal</a>
-                <a href="{% url 'tasks:notifications_center' %}">Notificaciones</a>
+                <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
                 <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
             {% endif %}
         </nav>
@@ -55,7 +59,7 @@
                 <div>
                     <p class="case-header__eyebrow">Bandeja interna del sistema</p>
                     <h1 class="case-header__dashboard-title">Centro de notificaciones</h1>
-                    <p class="notifications-subtitle">Consulta alertas academicas, nuevos casos asignados y recordatorios desde una sola vista.</p>
+                    <p class="notifications-subtitle">Consulta alertas academicas y cambios de asignacion desde una sola vista consolidada.</p>
                 </div>
             </div>
         </div>
@@ -63,7 +67,7 @@
 
     <main class="notifications-layout">
         <section class="notifications-summary">
-            {% for card in summary_cards %}
+                    {% for card in summary_cards %}
                 <article class="summary-card summary-card--{{ card.tone }}">
                     <p class="summary-card__label">{{ card.label }}</p>
                     <p class="summary-card__value">{{ card.count }}</p>
@@ -75,20 +79,20 @@
             <div class="panel notifications-panel">
                 <div class="notifications-toolbar">
                     <div>
-                        <p class="notifications-panel__eyebrow">Vista de diseno</p>
+                        <p class="notifications-panel__eyebrow">Bandeja</p>
                         <h2 class="notifications-panel__title">Notificaciones recientes</h2>
                     </div>
                     <div class="notifications-filters" aria-label="Filtros de notificaciones">
                         <a href="{% url 'tasks:notifications_center' %}?filter=all" class="notifications-filter {% if selected_filter == 'all' %}notifications-filter--active{% endif %}">Todas</a>
-                        <a href="{% url 'tasks:notifications_center' %}?filter=unread" class="notifications-filter {% if selected_filter == 'unread' %}notifications-filter--active{% endif %}">No leidas</a>
-                        <a href="{% url 'tasks:notifications_center' %}?filter=read" class="notifications-filter {% if selected_filter == 'read' %}notifications-filter--active{% endif %}">Leidas</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=assignments" class="notifications-filter {% if selected_filter == 'assignments' %}notifications-filter--active{% endif %}">Casos asignados</a>
+                        <a href="{% url 'tasks:notifications_center' %}?filter=alerts" class="notifications-filter {% if selected_filter == 'alerts' %}notifications-filter--active{% endif %}">Alertas academicas</a>
                     </div>
                 </div>
 
                 <div class="notifications-list">
-                    {% if mock_notifications %}
-                        {% for notification in mock_notifications %}
-                            <a href="{% url 'tasks:notification_detail' notification.id %}?mark_read=1&filter={{ selected_filter }}" class="notification-card notification-card--{{ notification.accent }} {% if notification.status == 'No leida' %}notification-card--unread{% else %}notification-card--read{% endif %}">
+                    {% if notifications %}
+                        {% for notification in notifications %}
+                            <a href="{% url 'tasks:notification_detail' notification.id %}?filter={{ selected_filter }}" class="notification-card notification-card--{{ notification.accent }}">
                                 <div class="notification-card__accent"></div>
                                 <div class="notification-card__content">
                                     <div class="notification-card__top">
@@ -96,7 +100,7 @@
                                             <p class="notification-card__category">{{ notification.category }}</p>
                                             <h3 class="notification-card__title">{{ notification.title }}</h3>
                                         </div>
-                                        <span class="notification-status notification-status--{% if notification.status == 'No leida' %}unread{% else %}read{% endif %}">{{ notification.status }}</span>
+                                        <span class="notification-status notification-status--unread">{{ notification.badge }}</span>
                                     </div>
                                     <p class="notification-card__description">{{ notification.description }}</p>
                                     <div class="notification-card__footer">
@@ -110,7 +114,7 @@
                         <section class="panel empty-panel">
                             <p class="support-panel__eyebrow">Sin resultados</p>
                             <h2 class="empty-panel__title">No hay notificaciones para este filtro</h2>
-                            <p class="empty-panel__description">Prueba con otra vista para consultar todas las notificaciones o revisar las pendientes de lectura.</p>
+                            <p class="empty-panel__description">Prueba con otra vista para consultar las alertas academicas o los cambios recientes de asignacion.</p>
                         </section>
                     {% endif %}
                 </div>
@@ -118,19 +122,19 @@
 
             <aside class="notifications-aside">
                 <section class="panel support-panel">
-                    <p class="support-panel__eyebrow">Historial</p>
-                    <h2 class="support-panel__title">Estado esperado de la interfaz</h2>
+                    <p class="support-panel__eyebrow">Cobertura</p>
+                    <h2 class="support-panel__title">Que incluye esta bandeja</h2>
                     <ul class="support-list">
-                        <li>Las no leidas destacan con borde, indicador y accion principal.</li>
-                        <li>Las leidas permanecen visibles con menor contraste visual.</li>
-                        <li>La vista esta preparada para filtros y agrupacion por tipo.</li>
+                        <li>Asignaciones y reasignaciones recientes de casos.</li>
+                        <li>Alertas academicas por plazos proximos o vencidos.</li>
+                        <li>Filtros por tipo para revisar el flujo que te interese.</li>
                     </ul>
                 </section>
 
                 <section class="panel empty-panel">
                     <p class="support-panel__eyebrow">Estado vacio</p>
                     <h2 class="empty-panel__title">Sin notificaciones disponibles</h2>
-                    <p class="empty-panel__description">Este bloque sirve como referencia visual para el escenario donde el usuario no tiene alertas, casos nuevos ni recordatorios pendientes.</p>
+                    <p class="empty-panel__description">Cuando no existan alertas activas ni cambios recientes de asignacion, esta bandeja permanecera vacia.</p>
                 </section>
             </aside>
         </section>

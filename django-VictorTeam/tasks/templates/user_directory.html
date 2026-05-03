@@ -48,8 +48,13 @@
     <main class="dashboard-layout user-profile-layout">
         <section class="panel user-profile-panel">
             <div class="panel__header">
-                <h2 class="panel__title">Usuarios registrados</h2>
-                <span class="panel__subtitle">Selecciona un usuario para consultar y actualizar sus datos personales.</span>
+                <div>
+                    <h2 class="panel__title">Usuarios registrados</h2>
+                    <span class="panel__subtitle">Selecciona un usuario para consultar y actualizar sus datos personales.</span>
+                </div>
+                {% if can_register_internal_user %}
+                    <a class="button" href="{% url 'tasks:internal_user_register' %}">Registrar usuario interno</a>
+                {% endif %}
             </div>
 
             {% if is_denied %}
