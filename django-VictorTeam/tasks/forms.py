@@ -1,4 +1,85 @@
 from django import forms
+from django.contrib.auth import get_user_model
+
+from .models import UserRole
+
+
+class InternalUserRegistrationForm(forms.Form):
+    INTERNAL_ROLE_CHOICES = [
+        (UserRole.TEACHER, "Profesor"),
+        (UserRole.ADMIN, "Administrador"),
+    ]
+
+    username = forms.CharField(
+        label="Identificador",
+        max_length=150,
+        required=True,
+        error_messages={"required": "Este campo es obligatorio."},
+    )
+    first_name = forms.CharField(
+        label="Nombres",
+        max_length=150,
+        required=True,
+        error_messages={"required": "Este campo es obligatorio."},
+    )
+    last_name = forms.CharField(
+        label="Apellidos",
+        max_length=150,
+        required=True,
+        error_messages={"required": "Este campo es obligatorio."},
+    )
+    email = forms.EmailField(
+        label="Correo electronico",
+        required=True,
+        error_messages={
+            "required": "Este campo es obligatorio.",
+            "invalid": "Ingresa un correo electronico valido.",
+        },
+    )
+    role = forms.ChoiceField(
+        label="Rol",
+        choices=INTERNAL_ROLE_CHOICES,
+        required=True,
+        error_messages={
+            "required": "Selecciona un rol valido.",
+            "invalid_choice": "Selecciona un rol valido.",
+        },
+    )
+    password = forms.CharField(
+        label="Contrasena",
+        required=True,
+        widget=forms.PasswordInput,
+        error_messages={"required": "Este campo es obligatorio."},
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if get_user_model().objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(
+                "Ya existe un usuario registrado con ese correo o identificador."
+            )
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if get_user_model().objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Ya existe un usuario registrado con ese correo o identificador."
+            )
+        return email
+
+    def save(self):
+        user = get_user_model().objects.create_user(
+            username=self.cleaned_data["username"],
+            password=self.cleaned_data["password"],
+            first_name=self.cleaned_data["first_name"].strip(),
+            last_name=self.cleaned_data["last_name"].strip(),
+            email=self.cleaned_data["email"],
+        )
+        user.is_staff = True
+        user.save(update_fields=["is_staff"])
+        UserRole.objects.create(user=user, role=self.cleaned_data["role"])
+        return user
 
 
 class PersonalDataUpdateForm(forms.Form):

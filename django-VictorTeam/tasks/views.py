@@ -1,13 +1,20 @@
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .forms import PersonalDataUpdateForm
+from .forms import InternalUserRegistrationForm, PersonalDataUpdateForm
 from .models import Student, UserRole
-from .services.case_assignment_notification_service import (
-    get_dashboard_case_notification_cards,
+from .services.academic_alert_service import validate_deadline_alerts
+from .services.notifications_center_service import (
+    ALLOWED_FILTERS,
+    FILTER_ALL,
+    build_notification_summary_cards,
+    filter_notification_items,
+    get_dashboard_notifications_for_user,
+    get_notification_item_for_user,
+    get_notification_items_for_user,
 )
 
 
@@ -320,7 +327,7 @@ def access_success(request):
     dashboard_by_role = {
         UserRole.STUDENT: 'tasks:student_dashboard',
         UserRole.TEACHER: 'tasks:teacher_dashboard',
-        UserRole.ADMIN: 'tasks:access_success',
+        UserRole.ADMIN: 'tasks:user_directory',
     }
 
     destination = dashboard_by_role.get(role_profile.role, 'tasks:access_success')
@@ -350,11 +357,8 @@ def logout_view(request):
 
 @login_required(login_url='tasks:role_selection')
 def student_dashboard(request):
-    notifications = get_dashboard_case_notification_cards(request.user)
-    notifications = apply_notification_status_overrides(
-        get_student_notifications(),
-        get_notification_status_overrides(request, UserRole.STUDENT),
-    )
+    validate_deadline_alerts()
+    notifications = get_dashboard_notifications_for_user(request.user)
 
     services = [
         {'name': 'Revisar mis casos', 'color': '#4ec67d', 'url': reverse('tasks:student_case_panel')},
@@ -376,11 +380,8 @@ def student_dashboard(request):
 
 @login_required(login_url='tasks:role_selection')
 def teacher_dashboard(request):
-    notifications = apply_notification_status_overrides(
-        get_teacher_notifications(),
-        get_notification_status_overrides(request, UserRole.TEACHER),
-    )
-    notifications = get_dashboard_case_notification_cards(request.user)
+    validate_deadline_alerts()
+    notifications = get_dashboard_notifications_for_user(request.user)
 
     services = [
         {'name': 'Registrar estudiante', 'color': '#4ec67d', 'url': 'register_student'},
@@ -401,25 +402,21 @@ def notifications_center(request):
     role_profile = getattr(request.user, 'role_profile', None)
     role_name = role_profile.get_role_display() if role_profile else 'Usuario'
     current_role = role_profile.role if role_profile else None
-    base_notifications = apply_notification_status_overrides(
-        get_notifications_for_role(current_role),
-        get_notification_status_overrides(request, current_role),
-    )
-    notification_items = build_notification_center_items(base_notifications)
-    selected_filter = request.GET.get('filter', 'all')
-    allowed_filters = {'all', 'unread', 'read'}
+    validate_deadline_alerts()
+    notification_items = get_notification_items_for_user(request.user)
+    selected_filter = request.GET.get('filter', FILTER_ALL)
 
-    if selected_filter not in allowed_filters:
-        selected_filter = 'all'
+    if selected_filter not in ALLOWED_FILTERS:
+        selected_filter = FILTER_ALL
 
-    filtered_notifications = filter_notifications_by_status(notification_items, selected_filter)
+    filtered_notifications = filter_notification_items(notification_items, selected_filter)
     summary_cards = build_notification_summary_cards(notification_items)
 
     return render(request, 'notifications_center.html', {
         'role_name': role_name,
         'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
         'current_role': current_role,
-        'mock_notifications': filtered_notifications,
+        'notifications': filtered_notifications,
         'summary_cards': summary_cards,
         'selected_filter': selected_filter,
     })
@@ -430,40 +427,19 @@ def notification_detail(request, notification_id):
     role_profile = getattr(request.user, 'role_profile', None)
     role_name = role_profile.get_role_display() if role_profile else 'Usuario'
     current_role = role_profile.role if role_profile else None
-    source_filter = request.GET.get('filter', 'all')
-
-    if request.method == 'POST':
-        status_action = request.POST.get('status_action')
-        source_filter = request.POST.get('source_filter', source_filter)
-
-        if status_action == 'mark_unread':
-            save_notification_status_override(request, current_role, notification_id, 'No leida')
-        elif status_action == 'mark_read':
-            save_notification_status_override(request, current_role, notification_id, 'Leida')
-
-        return redirect(f"{reverse('tasks:notification_detail', args=[notification_id])}?filter={source_filter}")
-
-    if request.GET.get('mark_read') == '1':
-        save_notification_status_override(request, current_role, notification_id, 'Leida')
-
-    notification = get_notification_by_id(current_role, notification_id)
+    source_filter = request.GET.get('filter', FILTER_ALL)
+    validate_deadline_alerts()
+    notification = get_notification_item_for_user(request.user, notification_id)
 
     if notification is None:
         return redirect('tasks:notifications_center')
-
-    notification_with_status = apply_notification_status_overrides(
-        [notification],
-        get_notification_status_overrides(request, current_role),
-    )
-    notification_items = build_notification_center_items(notification_with_status)
-    notification_item = notification_items[0]
 
     return render(request, 'notification_detail.html', {
         'role_name': role_name,
         'dashboard_url': 'tasks:student_dashboard' if current_role == UserRole.STUDENT else 'tasks:teacher_dashboard',
         'current_role': current_role,
-        'notification': notification_item,
-        'source_filter': source_filter if source_filter in {'all', 'unread', 'read'} else 'all',
+        'notification': notification,
+        'source_filter': source_filter if source_filter in ALLOWED_FILTERS else FILTER_ALL,
     })
 
 
@@ -485,6 +461,11 @@ def _can_edit_target_user(request_user, target_user):
     if role_profile.role == UserRole.TEACHER:
         return hasattr(target_user, "student_profile")
     return False
+
+
+def _is_internal_user_registration_authorized(user):
+    role_profile = _get_role_profile(user)
+    return role_profile is not None and role_profile.role == UserRole.ADMIN
 
 
 def _build_user_context(target_user):
@@ -537,10 +518,11 @@ def user_directory(request):
                 "page_title": "Gestion de usuarios",
                 "is_denied": True,
                 "permission_error": "No tienes permisos suficientes para gestionar usuarios.",
-                "users": [],
-                "role_name": "Consulta",
-                "back_url": reverse("tasks:role_selection"),
-                "back_label": "Volver al inicio",
+            "users": [],
+            "role_name": "Consulta",
+            "back_url": reverse("tasks:role_selection"),
+            "back_label": "Volver al inicio",
+            "can_register_internal_user": False,
             },
             status=403,
         )
@@ -587,6 +569,58 @@ def user_directory(request):
             "back_label": "Volver al menu principal"
             if role_profile.role == UserRole.TEACHER
             else "Volver al inicio",
+            "can_register_internal_user": role_profile.role == UserRole.ADMIN,
+        },
+    )
+
+
+@login_required(login_url="tasks:role_selection")
+def internal_user_register(request):
+    role_profile = _get_role_profile(request.user)
+    role_name = role_profile.get_role_display() if role_profile else "Consulta"
+
+    if not _is_internal_user_registration_authorized(request.user):
+        return render(
+            request,
+            "internal_user_register.html",
+            {
+                "page_title": "Registrar usuario interno",
+                "form": None,
+                "success_message": "",
+                "permission_error": (
+                    "No tienes permisos suficientes para registrar usuarios internos."
+                ),
+                "role_name": role_name,
+                "back_url": reverse("tasks:user_directory"),
+                "back_label": "Volver al directorio de usuarios",
+            },
+            status=403,
+        )
+
+    success_message = ""
+    if request.method == "POST":
+        form = InternalUserRegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            success_message = (
+                f"El usuario {user.username} fue creado correctamente con el rol "
+                f"{user.role_profile.get_role_display()}."
+            )
+            form = InternalUserRegistrationForm()
+    else:
+        form = InternalUserRegistrationForm()
+
+    return render(
+        request,
+        "internal_user_register.html",
+        {
+            "page_title": "Registrar usuario interno",
+            "form": form,
+            "success_message": success_message,
+            "permission_error": "",
+            "role_name": "Administrador",
+            "back_url": reverse("tasks:user_directory"),
+            "back_label": "Volver al directorio de usuarios",
         },
     )
 

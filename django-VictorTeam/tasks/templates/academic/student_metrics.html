@@ -17,10 +17,11 @@
         <nav class="academic-sidebar__nav">
             <a href="{% url 'tasks:student_dashboard' %}">Menu principal</a>
             <a href="{% url 'tasks:student_academic_metrics' %}">Metricas academicas</a>
-            <a href="{% url 'tasks:case_assignment_notifications' %}">Notificaciones</a>
+            <a href="{% url 'tasks:student_case_panel' %}">Mis casos</a>
+            <a href="{% url 'tasks:case_assignment_notifications' %}">Casos asignados</a>
             <a href="{% url 'tasks:academic_alerts' %}">Alertas academicas</a>
-            <a href="#">Mis casos</a>
-            <a href="{% url 'tasks:role_selection' %}">Cerrar sesion</a>
+            <a href="{% url 'tasks:notifications_center' %}">Centro de notificaciones</a>
+            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
         </nav>
     </aside>
     <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from tasks.models import Case, Student, UserRole
+from tasks.models import Case, CaseHistoryEntry, CaseMetricScore, Student, UserRole
 
 User = get_user_model()
 
@@ -243,6 +243,14 @@ class StudentCaseDetailAccessTests(TestCase):
         response = self.client.get(self._url(self.case_a.code))
         self.assertContains(response, self.case_a.code)
 
+    def test_student_detail_uses_student_shell_and_hides_reassignment_action(self):
+        self.client.force_login(self.user_a)
+        response = self.client.get(self._url(self.case_a.code))
+        self.assertContains(response, "Estudiante")
+        self.assertContains(response, reverse("tasks:student_case_panel"))
+        self.assertNotContains(response, "Reasignar caso")
+        self.assertNotContains(response, reverse("tasks:case_reassignment", args=[self.case_a.code]))
+
     def test_student_receives_403_when_accessing_another_students_case(self):
         self.client.force_login(self.user_a)
         response = self.client.get(self._url(self.case_b.code))
@@ -262,6 +270,39 @@ class StudentCaseDetailAccessTests(TestCase):
         self.client.force_login(self.professor)
         response = self.client.get(self._url(self.case_a.code))
         self.assertEqual(response.status_code, 200)
+
+    def test_student_cannot_create_case_history_entries(self):
+        self.client.force_login(self.user_a)
+        response = self.client.post(
+            reverse("tasks:case_history_create", args=[self.case_a.code]),
+            {
+                "entry_type": CaseHistoryEntry.EntryType.PROGRESS,
+                "description": "Intento no autorizado.",
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(
+            CaseHistoryEntry.objects.filter(
+                case=self.case_a,
+                description="Intento no autorizado.",
+            ).exists()
+        )
+
+    def test_student_cannot_edit_case_metric_scores(self):
+        metric = CaseMetricScore.objects.create(
+            case=self.case_a,
+            category=CaseMetricScore.Category.PUBLIC_ATTENTION,
+            score=4.0,
+            updated_by=self.professor,
+        )
+        self.client.force_login(self.user_a)
+        response = self.client.post(
+            reverse("tasks:case_metric_update", args=[self.case_a.code, metric.pk]),
+            {"score": "2.0"},
+        )
+        self.assertEqual(response.status_code, 403)
+        metric.refresh_from_db()
+        self.assertEqual(float(metric.score), 4.0)
 
     def test_redirects_to_login_if_not_authenticated(self):
         response = self.client.get(self._url(self.case_a.code))

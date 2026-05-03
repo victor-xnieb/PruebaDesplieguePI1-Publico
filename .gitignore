@@ -280,6 +280,11 @@ pyrightconfig.json
 # Built Visual Studio Code Extensions
 *.vsix
 
+# Local Codex/dev runtime artifacts
+_worktrees/
+**/server-*.pid
+**/server-*.log
+
 ### VisualStudioCode Patch ###
 # Ignore all local history of files
 .history

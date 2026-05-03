@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tasks/css/academic.css' %}">
+    <link rel="stylesheet" href="{% static 'tasks/css/user_profile.css' %}">
+</head>
+<body class="academic-body">
+    <aside id="academic-sidebar" class="academic-sidebar">
+        <h2 class="academic-sidebar__title">{{ role_name }}</h2>
+        <nav class="academic-sidebar__nav">
+            <a href="{{ back_url }}">Navegacion principal</a>
+            <a href="{% url 'tasks:user_directory' %}">Gestion de usuarios</a>
+            <a href="{% url 'tasks:logout' %}">Cerrar sesion</a>
+        </nav>
+    </aside>
+    <button id="academic-overlay" class="academic-overlay" type="button" aria-label="Cerrar menu" onclick="toggleAcademicSidebar()"></button>
+
+    <header class="case-header case-header--dashboard">
+        <div class="case-header__bar"></div>
+        <div class="brand-bar">
+            <div class="brand-lockup">
+                <button class="brand-lockup__menu-button" type="button" aria-label="Abrir menu" onclick="toggleAcademicSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <img src="{% static 'tasks/img/icesi-logo.png' %}" alt="Universidad Icesi" class="brand-lockup__image">
+            </div>
+        </div>
+        <div class="case-header__content">
+            <a class="page-back-link" href="{{ back_url }}" onclick="return navigateBack(event);">{{ back_label }}</a>
+            <div class="case-header__top case-header__top--stacked">
+                <div>
+                    <p class="case-header__eyebrow">Gestion de usuarios</p>
+                    <h1 class="case-header__dashboard-title">{{ page_title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout user-profile-layout">
+        <section class="panel user-profile-panel">
+            <div class="panel__header user-profile-header">
+                <div>
+                    <h2 class="panel__title">Nuevo usuario interno</h2>
+                    <span class="panel__subtitle">Registra personal interno y asigna el rol con el que podra acceder al sistema.</span>
+                </div>
+            </div>
+
+            {% if permission_error %}
+                <div class="state-banner state-banner--denied">
+                    <strong>Acceso denegado.</strong>
+                    <span>{{ permission_error }}</span>
+                </div>
+            {% else %}
+                {% if success_message %}
+                    <div class="state-banner state-banner--success">
+                        <strong>Registro completado.</strong>
+                        <span>{{ success_message }}</span>
+                    </div>
+                {% endif %}
+
+                <form class="user-form" method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="user-form__grid">
+                        {% for field in form %}
+                            <div class="form-field {% if field.errors %}form-field--error{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}*</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="state-banner state-banner--error">
+                            <strong>No fue posible registrar el usuario.</strong>
+                            <span>Corrige los campos resaltados antes de volver a intentar.</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="button-row user-form__actions">
+                        <button class="button" type="submit">Guardar usuario</button>
+                        <a class="button button--secondary" href="{{ back_url }}">Cancelar</a>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+    function navigateBack(event) {
+        if (document.referrer) {
+            try {
+                const previousUrl = new URL(document.referrer);
+                if (previousUrl.origin === window.location.origin) {
+                    event.preventDefault();
+                    window.history.back();
+                    return false;
+                }
+            } catch (error) {
+            }
+        }
+        return true;
+    }
+
+    function toggleAcademicSidebar() {
+        document.getElementById("academic-sidebar").classList.toggle("academic-sidebar--open");
+        document.getElementById("academic-overlay").classList.toggle("academic-overlay--visible");
+    }
+    </script>
+</body>
+</html>
